@@ -1,0 +1,25 @@
+# ==============================================================================
+# Dev Profile Configuration (Shared Dev Environment / Staging)
+# ==============================================================================
+server:
+  port: ${DEV_SERVER_PORT:7777}
+
+spring:
+  # Database Connection Details
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DEV_DB_URL:jdbc:mysql://localhost:3306/harini_foods?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DEV_DB_USERNAME:root}
+    password: ${DEV_DB_PASSWORD:Kohli@1817}
+
+  # JPA / Hibernate Details
+  jpa:
+    hibernate:
+      ddl-auto: ${DEV_DDL_AUTO:none}
+    show-sql: false
+
+# Render Free Tier Keep-Alive Configuration
+render:
+  keep-alive:
+    enabled: ${RENDER_KEEP_ALIVE_ENABLED:true}
+    url: ${RENDER_EXTERNAL_URL:}

@@ -1,0 +1,19 @@
+# ==============================================================================
+# Local Profile Configuration (Default / Development on Localhost)
+# ==============================================================================
+server:
+  port: 7777
+
+spring:
+  # Database Connection Details
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/harini_foods?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: root
+    password: Kohli@1817
+
+  # JPA / Hibernate Details
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true

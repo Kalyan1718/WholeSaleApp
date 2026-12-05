@@ -1,6 +1,6 @@
 -- ============================================================
 -- WHOLESALE SUPPLIER - CUSTOMER APPLICATION
--- 35 TABLE DATABASE
+-- 36 TABLE DATABASE
 -- MySQL Version
 -- ============================================================
 
@@ -248,6 +248,28 @@ CREATE TABLE customer_addresses (
     CONSTRAINT fk_customer_addresses_customer
         FOREIGN KEY (customer_id)
         REFERENCES customers(id)
+);
+
+
+CREATE TABLE customer_cart (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    customer_id BIGINT NOT NULL,
+    product_variant_id BIGINT NOT NULL,
+    quantity DECIMAL(15,3) NOT NULL DEFAULT 1.000,
+    unit_price DECIMAL(12,2),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_customer_cart_customer
+        FOREIGN KEY (customer_id)
+        REFERENCES customers(id),
+
+    CONSTRAINT fk_customer_cart_variant
+        FOREIGN KEY (product_variant_id)
+        REFERENCES product_variants(id),
+
+    CONSTRAINT uq_customer_cart_variant
+        UNIQUE (customer_id, product_variant_id)
 );
 
 
@@ -836,6 +858,12 @@ VALUES
  'Active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
 
 (3, 'Sales Manager', 'Customer and sales management',
+ 'Active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+(4, 'CUSTOMER', 'B2B Wholesale Customer / Buyer',
+ 'Active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+(5, 'SUPPLIER', 'Wholesale Food Manufacturer and Primary Supplier',
  'Active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 
@@ -1238,6 +1266,14 @@ VALUES
 (1, 1, 1, 5, 100.00, 'Active'),
 (2, 1, 2, 4, 100.00, 'Active'),
 (3, 2, 3, 7, 50.00, 'Active');
+
+INSERT INTO customer_cart
+(id, customer_id, product_variant_id, quantity, unit_price, created_at, updated_at)
+VALUES
+(1, 4, 1, 2.000, 1500.00, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+(2, 4, 3, 5.000, 1100.00, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+(3, 5, 2, 1.000, 680.00, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
 
 
 -- ============================================================

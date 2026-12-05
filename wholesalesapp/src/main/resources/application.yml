@@ -1,0 +1,36 @@
+# ==============================================================================
+# Common Application Configuration
+# ==============================================================================
+spring:
+  application:
+    name: wholesalesapp
+  profiles:
+    active: local
+
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+# Springdoc OpenAPI / Swagger Configuration
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+  paths-to-match:
+    - /api/v1/**
+    - /api/health
+
+# Default Server Configuration
+server:
+  port: 7777
+
+# Render Free Tier Keep-Alive Configuration (Disabled by default in local)
+render:
+  keep-alive:
+    enabled: ${RENDER_KEEP_ALIVE_ENABLED:false}
+    url: ${RENDER_EXTERNAL_URL:}

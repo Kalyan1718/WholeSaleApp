@@ -1,0 +1,44 @@
+/* ==========================================================================
+   THEME 1: TEAL / SEA-GREEN (#4baca5) - Active Default Theme
+   Aesthetic: Fresh, contemporary, sophisticated B2B wholesale marketplace
+   ========================================================================== */
+
+@theme {
+  --color-primary-50: #f0f9f8;
+  --color-primary-100: #dcf1ef;
+  --color-primary-200: #bee3e0;
+  --color-primary-300: #96d1cd;
+  --color-primary-400: #6fbdb7;
+  --color-primary-500: #4baca5;
+  --color-primary-600: #3b8e88;
+  --color-primary-700: #32726d;
+  --color-primary-800: #2c5b57;
+  --color-primary-900: #284c49;
+  --color-primary-950: #132b29;
+
+  --color-primary: #4baca5;
+  --color-primary-hover: #3b8e88;
+
+  /* Aliasing emerald palette so components inherit this theme */
+  --color-emerald-50: #f0f9f8;
+  --color-emerald-100: #dcf1ef;
+  --color-emerald-200: #bee3e0;
+  --color-emerald-300: #96d1cd;
+  --color-emerald-400: #6fbdb7;
+  --color-emerald-500: #4baca5;
+  --color-emerald-600: #3b8e88;
+  --color-emerald-700: #32726d;
+  --color-emerald-800: #2c5b57;
+  --color-emerald-900: #284c49;
+  --color-emerald-950: #132b29;
+}
+
+@layer base {
+  :root {
+    --primary: #4baca5;
+    --primary-dark: #3b8e88;
+    --primary-light: #6fbdb7;
+    --primary-bg: #f0f9f8;
+    --accent: #32726d;
+  }
+}

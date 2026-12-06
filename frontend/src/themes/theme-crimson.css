@@ -1,0 +1,44 @@
+/* ==========================================================================
+   THEME 7: CRIMSON & FMCG RUBY (#e11d48)
+   Aesthetic: Vibrant, high-energy, consumer goods wholesale & quick-commerce
+   ========================================================================== */
+
+@theme {
+  --color-primary-50: #fff1f2;
+  --color-primary-100: #ffe4e6;
+  --color-primary-200: #fecdd3;
+  --color-primary-300: #fda4af;
+  --color-primary-400: #fb7185;
+  --color-primary-500: #f43f5e;
+  --color-primary-600: #e11d48;
+  --color-primary-700: #be123c;
+  --color-primary-800: #9f1239;
+  --color-primary-900: #881337;
+  --color-primary-950: #4c0519;
+
+  --color-primary: #e11d48;
+  --color-primary-hover: #be123c;
+
+  /* Aliasing emerald palette so components adopt crimson ruby */
+  --color-emerald-50: #fff1f2;
+  --color-emerald-100: #ffe4e6;
+  --color-emerald-200: #fecdd3;
+  --color-emerald-300: #fda4af;
+  --color-emerald-400: #fb7185;
+  --color-emerald-500: #f43f5e;
+  --color-emerald-600: #e11d48;
+  --color-emerald-700: #be123c;
+  --color-emerald-800: #9f1239;
+  --color-emerald-900: #881337;
+  --color-emerald-950: #4c0519;
+}
+
+@layer base {
+  :root {
+    --primary: #e11d48;
+    --primary-dark: #be123c;
+    --primary-light: #fb7185;
+    --primary-bg: #fff1f2;
+    --accent: #9f1239;
+  }
+}

@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   MULTI-THEME SELECTOR FOR CLIENT REVIEW
+   
+   HOW TO SWITCH THEMES:
+   1. Keep exactly ONE theme @import active below.
+   2. Comment out all other themes.
+   3. Saving this file will instantly re-theme the entire application!
+   ========================================================================== */
+
+/* [THEME 1] Teal / Sea-Green (#4baca5) - ACTIVE DEFAULT */
+/* @import "./themes/theme-teal.css"; */
+
+/* [THEME 2] Classic Farm Emerald Green (#059669) - Mandi & Mill Staples */
+/* @import "./themes/theme-emerald.css"; */
+
+/* [THEME 3] Deep Forest & Pine Green (#166534) - Organic & Earthy Agro */
+/* @import "./themes/theme-forest.css"; */
+
+/* [THEME 4] Enterprise B2B Royal Blue (#2563eb) - Modern Corporate Logistics */
+@import "./themes/theme-blue.css";
+
+/* [THEME 5] Vibrant Ocean Blue (#0284c7) - Coastal Maritime Azure */
+/* @import "./themes/theme-ocean.css"; */
+
+/* [THEME 6] Harvest Grain & Amber Gold (#d97706) - Wheat, Pulses & Spices */
+/* @import "./themes/theme-amber.css"; */
+
+/* [THEME 7] Modern Indigo & Digital B2B (#4f46e5) - FinTech & Tech Marketplace */
+/* @import "./themes/theme-indigo.css"; */
+
+/* [THEME 8] Crimson & FMCG Ruby (#e11d48) - High-Energy FMCG Wholesale */
+/* @import "./themes/theme-crimson.css"; */
+
+@layer base {
+  *, ::before, ::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #root {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* Custom scrollbars for mobile and desktop */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.thin-scrollbar::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

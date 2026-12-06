@@ -1,0 +1,44 @@
+/* ==========================================================================
+   THEME 3: DEEP FOREST & PINE GREEN (#166534)
+   Aesthetic: Premium corporate agri-business, rich earthy organic harvest
+   ========================================================================== */
+
+@theme {
+  --color-primary-50: #f0fdf4;
+  --color-primary-100: #dcfce7;
+  --color-primary-200: #bbf7d0;
+  --color-primary-300: #86efac;
+  --color-primary-400: #4ade80;
+  --color-primary-500: #22c55e;
+  --color-primary-600: #16a34a;
+  --color-primary-700: #15803d;
+  --color-primary-800: #166534;
+  --color-primary-900: #14532d;
+  --color-primary-950: #052e16;
+
+  --color-primary: #166534;
+  --color-primary-hover: #14532d;
+
+  /* Aliasing emerald palette */
+  --color-emerald-50: #f0fdf4;
+  --color-emerald-100: #dcfce7;
+  --color-emerald-200: #bbf7d0;
+  --color-emerald-300: #86efac;
+  --color-emerald-400: #4ade80;
+  --color-emerald-500: #22c55e;
+  --color-emerald-600: #16a34a;
+  --color-emerald-700: #15803d;
+  --color-emerald-800: #166534;
+  --color-emerald-900: #14532d;
+  --color-emerald-950: #052e16;
+}
+
+@layer base {
+  :root {
+    --primary: #166534;
+    --primary-dark: #14532d;
+    --primary-light: #22c55e;
+    --primary-bg: #f0fdf4;
+    --accent: #15803d;
+  }
+}

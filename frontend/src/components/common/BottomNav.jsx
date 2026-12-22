@@ -11,8 +11,14 @@ export default function BottomNav() {
   const { currentUser } = useAuth();
   const location = useLocation();
 
-  // If user is not logged in, or on auth pages, hide bottom nav
-  if (!currentUser || location.pathname === '/login' || location.pathname === '/register') {
+  // If user is not logged in, or on auth/admin/delivery pages, hide bottom nav
+  if (
+    !currentUser ||
+    location.pathname === '/login' ||
+    location.pathname === '/register' ||
+    location.pathname.startsWith('/admin') ||
+    location.pathname.startsWith('/delivery')
+  ) {
     return null;
   }
 

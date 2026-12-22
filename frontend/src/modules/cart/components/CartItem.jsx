@@ -31,7 +31,7 @@ export default function CartItem({ item }) {
           </div>
 
           <button
-            onClick={() => removeFromCart(item.id)}
+            onClick={() => removeFromCart(item.variantId || item.id)}
             className="text-slate-400 hover:text-red-500 p-1 rounded-md transition-colors cursor-pointer"
             title="Remove item"
           >
@@ -40,13 +40,18 @@ export default function CartItem({ item }) {
         </div>
 
         {/* Pricing line */}
-        <div className="mt-1 flex items-baseline gap-2">
+        <div className="mt-1 flex items-baseline gap-2 flex-wrap">
           <span className="text-sm font-black text-slate-900">
             ₹{item.activeUnitPrice.toFixed(2)}
           </span>
           {item.activeUnitPrice < item.basePrice && (
             <span className="text-xs text-slate-400 line-through">
               ₹{item.basePrice.toFixed(2)}
+            </span>
+          )}
+          {item.mrp > 0 && item.mrp > item.activeUnitPrice && (
+            <span className="text-[11px] text-slate-400 line-through">
+              MRP ₹{item.mrp.toFixed(2)}
             </span>
           )}
           {itemSavings > 0 && (
@@ -60,7 +65,7 @@ export default function CartItem({ item }) {
         <div className="mt-2 flex items-center justify-between">
           <div className="flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200">
             <button
-              onClick={() => updateQuantity(item.id, item.qty - 1)}
+              onClick={() => updateQuantity(item.variantId || item.id, item.qty - 1)}
               className="w-6 h-6 rounded-md bg-white text-slate-700 flex items-center justify-center shadow-xs hover:bg-slate-50 cursor-pointer font-bold"
             >
               <Minus className="w-3 h-3" />
@@ -69,7 +74,7 @@ export default function CartItem({ item }) {
               {item.qty}
             </span>
             <button
-              onClick={() => updateQuantity(item.id, item.qty + 1)}
+              onClick={() => updateQuantity(item.variantId || item.id, item.qty + 1)}
               className="w-6 h-6 rounded-md bg-emerald-600 text-white flex items-center justify-center shadow-xs hover:bg-emerald-700 cursor-pointer font-bold"
             >
               <Plus className="w-3 h-3" />

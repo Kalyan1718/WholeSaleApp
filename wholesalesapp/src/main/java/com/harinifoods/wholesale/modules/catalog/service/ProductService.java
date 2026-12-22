@@ -1,8 +1,12 @@
 package com.harinifoods.wholesale.modules.catalog.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
@@ -214,17 +218,23 @@ public class ProductService {
                                 .build();
                     }).collect(Collectors.toList());
 
+                    String unitName = v.getUnit() != null ? v.getUnit().getName() : null;
+                    String unitSymbol = v.getUnit() != null ? v.getUnit().getShortName() : null;
+                    PerUnitRate perUnit = computePerUnitRate(basePrice, v.getPackSize(), unitSymbol, unitName, v.getVariantName());
+
                     return ProductVariantDto.builder()
                             .id(v.getId())
                             .sku(v.getSku())
                             .variantName(v.getVariantName())
                             .packSize(v.getPackSize())
                             .unitId(v.getUnit() != null ? v.getUnit().getId() : null)
-                            .unitName(v.getUnit() != null ? v.getUnit().getName() : null)
-                            .unitSymbol(v.getUnit() != null ? v.getUnit().getShortName() : null)
+                            .unitName(unitName)
+                            .unitSymbol(unitSymbol)
                             .mrp(v.getMrp())
                             .status(v.getStatus())
                             .basePrice(basePrice)
+                            .pricePerUnit(perUnit != null ? perUnit.rate() : null)
+                            .pricePerUnitLabel(perUnit != null ? perUnit.label() : null)
                             .tiers(tierDtos)
                             .build();
                 }).collect(Collectors.toList());
@@ -251,5 +261,58 @@ public class ProductService {
                 .status(product.getStatus())
                 .variants(variantDtos)
                 .build();
+    }
+
+    private record PerUnitRate(BigDecimal rate, String label) {}
+
+    private static final Pattern VARIANT_UNIT_PATTERN =
+            Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*(kg|kgs|gm|gms|g|l|ltr|ltrs|ml)\\b", Pattern.CASE_INSENSITIVE);
+
+    private PerUnitRate computePerUnitRate(
+            BigDecimal basePrice,
+            BigDecimal packSize,
+            String unitSymbol,
+            String unitName,
+            String variantName) {
+        if (basePrice == null || basePrice.compareTo(BigDecimal.ZERO) <= 0) {
+            return null;
+        }
+
+        BigDecimal size = packSize;
+        String sym = (unitSymbol != null && !unitSymbol.isBlank())
+                ? unitSymbol.trim().toLowerCase(Locale.ROOT)
+                : (unitName != null ? unitName.trim().toLowerCase(Locale.ROOT) : "");
+
+        boolean isPackageUnit = sym.isEmpty() || List.of("bag", "tin", "pk", "pack", "box").contains(sym);
+        if (size == null || size.compareTo(BigDecimal.ZERO) <= 0 || isPackageUnit) {
+            if (variantName != null) {
+                Matcher matcher = VARIANT_UNIT_PATTERN.matcher(variantName);
+                if (matcher.find()) {
+                    size = new BigDecimal(matcher.group(1));
+                    sym = matcher.group(2).toLowerCase(Locale.ROOT);
+                }
+            }
+        }
+
+        if (size == null || size.compareTo(BigDecimal.ZERO) <= 0) {
+            return null;
+        }
+
+        if (List.of("gm", "gms", "g", "gram", "grams").contains(sym)) {
+            BigDecimal kgSize = size.divide(BigDecimal.valueOf(1000), 6, RoundingMode.HALF_UP);
+            return new PerUnitRate(basePrice.divide(kgSize, 2, RoundingMode.HALF_UP), "kg");
+        }
+        if (List.of("ml", "milliliter", "milliliters").contains(sym)) {
+            BigDecimal ltrSize = size.divide(BigDecimal.valueOf(1000), 6, RoundingMode.HALF_UP);
+            return new PerUnitRate(basePrice.divide(ltrSize, 2, RoundingMode.HALF_UP), "ltr");
+        }
+        if (List.of("kg", "kgs", "kilogram", "kilograms").contains(sym)) {
+            return new PerUnitRate(basePrice.divide(size, 2, RoundingMode.HALF_UP), "kg");
+        }
+        if (List.of("l", "ltr", "ltrs", "liter", "liters", "litre", "litres").contains(sym)) {
+            return new PerUnitRate(basePrice.divide(size, 2, RoundingMode.HALF_UP), "ltr");
+        }
+
+        return new PerUnitRate(basePrice.divide(size, 2, RoundingMode.HALF_UP), sym.isEmpty() ? "unit" : sym);
     }
 }

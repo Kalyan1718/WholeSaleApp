@@ -10,12 +10,12 @@ export default function CartDrawer() {
     isCartOpen, 
     setIsCartOpen, 
     subtotal, 
+    totalMrp,
     wholesaleTierSavings, 
     totalRetailSavings,
     minOrderForFreeDelivery, 
     isFreeDelivery, 
     deliveryFee, 
-    gstAmount, 
     grandTotal,
     totalItemsCount 
   } = useCart();
@@ -68,7 +68,7 @@ export default function CartDrawer() {
           <div className="flex items-center justify-between text-xs font-bold text-emerald-900 mb-1">
             <span className="flex items-center gap-1.5">
               <Truck className="w-4 h-4 text-emerald-600" />
-              {isFreeDelivery ? 'Free Freight Unlocked!' : `Add ₹${freeDeliveryShortfall.toFixed(0)} more for FREE Delivery`}
+              {isFreeDelivery ? 'Free Delivery Unlocked!' : `Add ₹${freeDeliveryShortfall.toFixed(0)} more for FREE Delivery`}
             </span>
             <span className="text-[11px] font-semibold text-emerald-700">
               {Math.round(freeDeliveryProgress)}%
@@ -116,7 +116,7 @@ export default function CartDrawer() {
             </div>
           ) : (
             cartItems.map((item) => (
-              <CartItem key={item.id} item={item} />
+              <CartItem key={item.variantId || item.id} item={item} />
             ))
           )}
         </div>
@@ -125,23 +125,25 @@ export default function CartDrawer() {
         {cartItems.length > 0 && (
           <div className="p-4 bg-slate-50 border-t border-slate-200 shrink-0 space-y-2">
             <div className="space-y-1.5 text-xs text-slate-600">
+              {totalMrp > subtotal && (
+                <div className="flex justify-between text-slate-500">
+                  <span>Total MRP:</span>
+                  <span className="line-through">₹{totalMrp.toFixed(2)}</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span>Wholesale Subtotal:</span>
                 <span className="font-bold text-slate-800">₹{subtotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
-                <span>Est. GST (5% Input Tax Credit):</span>
-                <span className="font-bold text-slate-800">₹{gstAmount.toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Commercial Freight:</span>
+                <span>Delivery Charges:</span>
                 <span className={`font-bold ${isFreeDelivery ? 'text-emerald-700' : 'text-slate-800'}`}>
-                  {isFreeDelivery ? 'FREE (Wholesale Tier)' : `₹${deliveryFee.toFixed(2)}`}
+                  {isFreeDelivery ? 'FREE' : `₹${deliveryFee.toFixed(2)}`}
                 </span>
               </div>
               {totalRetailSavings > 0 && (
                 <div className="flex justify-between text-emerald-700 font-bold bg-emerald-50/80 p-1.5 rounded-lg border border-emerald-100">
-                  <span>Total Margin vs Retail MRP:</span>
+                  <span>Saved:</span>
                   <span>- ₹{totalRetailSavings.toFixed(2)}</span>
                 </div>
               )}
@@ -166,7 +168,7 @@ export default function CartDrawer() {
 
             <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-500 pt-1">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Official B2B GST Invoice issued upon order dispatch</span>
+              <span>Official B2B Wholesale Invoice issued upon order dispatch</span>
             </div>
           </div>
         )}

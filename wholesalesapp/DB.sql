@@ -1541,3 +1541,35 @@ VALUES
 -- ============================================================
 -- END OF DUMMY DATA
 -- ============================================================
+
+
+-- ============================================================
+-- DELIVERY PARTNER MODULE SCHEMA & SAMPLE SEED
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS delivery_partners (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    partner_code VARCHAR(50) UNIQUE,
+    name VARCHAR(150) NOT NULL,
+    mobile VARCHAR(20) NOT NULL UNIQUE,
+    email VARCHAR(150),
+    password_hash VARCHAR(255) NOT NULL,
+    vehicle_type VARCHAR(50),
+    vehicle_number VARCHAR(50),
+    license_number VARCHAR(50),
+    city VARCHAR(100),
+    status VARCHAR(30) DEFAULT 'Active',
+    availability_status VARCHAR(30) DEFAULT 'Available',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+ALTER TABLE sales_orders
+    ADD COLUMN delivery_partner_id BIGINT NULL,
+    ADD COLUMN delivery_assignment_status VARCHAR(30) NULL,
+    ADD COLUMN delivery_rejection_reason VARCHAR(255) NULL;
+
+INSERT INTO delivery_partners
+(partner_code, name, mobile, email, password_hash, vehicle_type, vehicle_number, license_number, city, status, availability_status)
+VALUES
+('DP-100001', 'Ramesh Fleet Express', '9000000010', 'ramesh.delivery@harinifoods.com', 'HASH_DELIVERY', 'Mini Truck', 'AP31AB1234', 'AP0312020001234', 'Visakhapatnam', 'Active', 'Available');

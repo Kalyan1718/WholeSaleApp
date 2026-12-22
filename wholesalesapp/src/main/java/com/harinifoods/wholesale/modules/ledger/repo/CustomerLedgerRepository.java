@@ -11,6 +11,8 @@ import com.harinifoods.wholesale.modules.ledger.model.CustomerLedger;
 @Repository
 public interface CustomerLedgerRepository extends JpaRepository<CustomerLedger, Long> {
     List<CustomerLedger> findByCustomerIdOrderByTransactionDateDescCreatedAtDesc(Long customerId);
+    List<CustomerLedger> findByCustomerIdOrderByTransactionDateDescCreatedAtDescIdDesc(Long customerId);
     Optional<CustomerLedger> findTopByCustomerIdOrderByTransactionDateDescCreatedAtDesc(Long customerId);
+    Optional<CustomerLedger> findTopByCustomerIdOrderByTransactionDateDescCreatedAtDescIdDesc(Long customerId);
     List<CustomerLedger> findByPaymentId(Long paymentId);
 }

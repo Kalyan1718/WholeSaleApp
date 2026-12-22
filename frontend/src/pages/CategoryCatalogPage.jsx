@@ -12,21 +12,44 @@ export default function CategoryCatalogPage({ onOpenTiers }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const queryParam = searchParams.get('q') || '';
+  const subParam = searchParams.get('sub');
 
   const [categories, setCategories] = useState([]);
   const [productsList, setProductsList] = useState([]);
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [loadingProducts, setLoadingProducts] = useState(true);
 
-  // Active category: If categoryId in URL, use it; else fallback to first loaded category
-  const activeCatId = categoryId ? Number(categoryId) : (categories[0]?.id || null);
-  const currentCategory = categories.find(c => c.id === activeCatId) || categories[0] || { name: 'Catalog', subcategories: [] };
+  // Active category: If categoryId in URL, use it; if global search (?q=), search all categories
+  const activeCatId = categoryId ? Number(categoryId) : (queryParam ? null : (categories[0]?.id || null));
 
-  const [selectedSubId, setSelectedSubId] = useState(null);
+  const [selectedSubId, setSelectedSubId] = useState(subParam ? Number(subParam) : null);
   const [sortBy, setSortBy] = useState('default');
   const [productType, setProductType] = useState('all');
   const [localSearch, setLocalSearch] = useState(queryParam);
+  const [debouncedSearch, setDebouncedSearch] = useState(queryParam.trim());
   const [showSearchInput, setShowSearchInput] = useState(!!queryParam);
+
+  const isGlobalSearch = !categoryId && !!(debouncedSearch || queryParam);
+  const currentCategory = isGlobalSearch
+    ? { name: `Search: "${debouncedSearch || queryParam}"`, subcategories: [] }
+    : (categories.find(c => c.id === activeCatId) || categories[0] || { name: 'Catalog', subcategories: [] });
+
+  // Sync localSearch when URL ?q= changes from Header search
+  useEffect(() => {
+    setLocalSearch(queryParam);
+    setDebouncedSearch(queryParam.trim());
+    if (queryParam) {
+      setShowSearchInput(true);
+    }
+  }, [queryParam]);
+
+  // Debounce in-category search input (350ms)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(localSearch.trim());
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [localSearch]);
 
   // Fetch Categories on Mount
   useEffect(() => {
@@ -36,8 +59,8 @@ export default function CategoryCatalogPage({ onOpenTiers }) {
         const catList = await api.getCategories();
         if (isMounted) {
           setCategories(catList || []);
-          // If no categoryId was in route, automatically navigate or set active
-          if (!categoryId && catList && catList.length > 0) {
+          // If no categoryId and no search query in route, default to first category
+          if (!categoryId && !queryParam && catList && catList.length > 0) {
             navigate(`/category/${catList[0].id}`, { replace: true });
           }
         }
@@ -49,17 +72,17 @@ export default function CategoryCatalogPage({ onOpenTiers }) {
     }
     loadCategories();
     return () => { isMounted = false; };
-  }, [categoryId, navigate]);
+  }, [categoryId, queryParam, navigate]);
 
-  // Fetch Products whenever active category or localSearch changes
+  // Fetch Products whenever active category or debouncedSearch changes
   useEffect(() => {
-    if (!activeCatId && !localSearch) return;
+    if (!activeCatId && !debouncedSearch) return;
 
     let isMounted = true;
     async function loadCategoryProducts() {
       setLoadingProducts(true);
       try {
-        const prods = await api.getProducts(activeCatId, localSearch);
+        const prods = await api.getProducts(activeCatId, debouncedSearch);
         if (isMounted) {
           setProductsList(prods || []);
         }
@@ -71,17 +94,17 @@ export default function CategoryCatalogPage({ onOpenTiers }) {
     }
     loadCategoryProducts();
     return () => { isMounted = false; };
-  }, [activeCatId, localSearch]);
+  }, [activeCatId, debouncedSearch]);
 
   const productsContainerRef = useRef(null);
 
-  // Reset subcategory and scroll products to top when category changes
+  // Sync subcategory when URL ?sub= or active category changes
   useEffect(() => {
-    setSelectedSubId(null);
+    setSelectedSubId(subParam ? Number(subParam) : null);
     if (productsContainerRef.current) {
       productsContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [activeCatId]);
+  }, [activeCatId, subParam]);
 
   // Scroll products to top when subcategory changes
   useEffect(() => {
@@ -209,7 +232,7 @@ export default function CategoryCatalogPage({ onOpenTiers }) {
         {/* Right Scrollable Products Panel */}
         <main 
           ref={productsContainerRef}
-          className="flex-1 min-w-0 h-full overflow-y-auto p-2 sm:p-4 space-y-2.5 pb-24 sm:pb-12 thin-scrollbar overscroll-contain"
+          className="flex-1 min-w-0 h-full overflow-y-auto p-2 sm:p-4 space-y-2.5 pb-3 sm:pb-3 thin-scrollbar overscroll-contain"
         >
           {/* Top Subcategory Chips */}
           {currentCategory.subcategories && currentCategory.subcategories.length > 0 && (

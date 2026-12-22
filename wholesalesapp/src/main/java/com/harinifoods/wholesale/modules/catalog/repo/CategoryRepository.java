@@ -1,6 +1,7 @@
 package com.harinifoods.wholesale.modules.catalog.repo;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -17,6 +18,8 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
     List<Category> findByParentIdOrderBySortOrderAsc(Long parentId);
 
     List<Category> findByStatusOrderBySortOrderAsc(String status);
+
+    Optional<Category> findFirstByNameIgnoreCase(String name);
 
     @Query(value = "WITH RECURSIVE CategoryTree AS (" +
             "  SELECT id FROM categories WHERE id = :categoryId " +

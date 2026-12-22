@@ -15,12 +15,14 @@ import lombok.NoArgsConstructor;
 public class CartItemDto {
     private Long id;
     private Long customerId;
+    private Long productId;
     private Long productVariantId;
     private String variantName;
     private String sku;
     private String productName;
     private BigDecimal quantity;
     private BigDecimal unitPrice;
+    private BigDecimal mrp;
     private BigDecimal lineTotal;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

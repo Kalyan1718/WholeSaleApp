@@ -15,8 +15,12 @@ import com.harinifoods.wholesale.common.exception.BadRequestException;
 import com.harinifoods.wholesale.common.exception.ResourceNotFoundException;
 import com.harinifoods.wholesale.modules.catalog.model.ProductVariant;
 import com.harinifoods.wholesale.modules.catalog.repo.ProductVariantRepository;
+import com.harinifoods.wholesale.modules.delivery.model.DeliveryPartner;
+import com.harinifoods.wholesale.modules.delivery.repo.DeliveryPartnerRepository;
 import com.harinifoods.wholesale.modules.inventory.dto.InventoryUpdateRequest;
 import com.harinifoods.wholesale.modules.inventory.service.InventoryService;
+import com.harinifoods.wholesale.modules.ledger.dto.CustomerBalanceDto;
+import com.harinifoods.wholesale.modules.ledger.service.CustomerLedgerService;
 import com.harinifoods.wholesale.modules.party.customer.model.Customer;
 import com.harinifoods.wholesale.modules.party.customer.repo.CustomerRepository;
 import com.harinifoods.wholesale.modules.pricing.service.PricingService;
@@ -38,9 +42,11 @@ public class SalesOrderService {
     private final SalesOrderRepository salesOrderRepository;
     private final SalesOrderItemRepository salesOrderItemRepository;
     private final CustomerRepository customerRepository;
+    private final DeliveryPartnerRepository deliveryPartnerRepository;
     private final ProductVariantRepository productVariantRepository;
     private final PricingService pricingService;
     private final InventoryService inventoryService;
+    private final CustomerLedgerService customerLedgerService;
 
     public List<SalesOrderDto> listAll() {
         return salesOrderRepository.findAll().stream()
@@ -131,7 +137,28 @@ public class SalesOrderService {
         order.setTotalAmount(subtotal);
         order.setItems(orderItems);
 
+        boolean isCreditOrder = request.getPaymentMethod() != null
+                && "credit".equalsIgnoreCase(request.getPaymentMethod().trim());
+        if (isCreditOrder) {
+            CustomerBalanceDto balanceSummary = customerLedgerService.getCustomerBalanceSummary(customer.getId());
+            BigDecimal creditLimit = balanceSummary.getCreditLimit() != null ? balanceSummary.getCreditLimit() : BigDecimal.ZERO;
+            BigDecimal availableCredit = balanceSummary.getAvailableCredit() != null ? balanceSummary.getAvailableCredit() : BigDecimal.ZERO;
+            if (creditLimit.compareTo(BigDecimal.ZERO) <= 0 || availableCredit.compareTo(subtotal) < 0) {
+                throw new BadRequestException(
+                        "Insufficient wholesale credit limit. Available: ₹" + availableCredit + ", Order total: ₹" + subtotal);
+            }
+        }
+
         SalesOrder savedOrder = salesOrderRepository.save(order);
+
+        if (isCreditOrder) {
+            customerLedgerService.recordDebit(
+                    customer,
+                    null,
+                    savedOrder.getTotalAmount(),
+                    "Wholesale Order " + savedOrder.getOrderNumber() + " (Credit)");
+        }
+
         return toDto(savedOrder);
     }
 
@@ -145,7 +172,29 @@ public class SalesOrderService {
         return toDto(saved);
     }
 
-    private SalesOrderDto toDto(SalesOrder order) {
+    @Transactional
+    public SalesOrderDto assignDeliveryPartner(Long id, Long deliveryPartnerId) {
+        SalesOrder order = salesOrderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Sales order not found with id: " + id));
+
+        if (deliveryPartnerId == null) {
+            order.setDeliveryPartner(null);
+            order.setDeliveryAssignmentStatus(null);
+            order.setDeliveryRejectionReason(null);
+        } else {
+            DeliveryPartner partner = deliveryPartnerRepository.findById(deliveryPartnerId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Delivery partner not found with id: " + deliveryPartnerId));
+            order.setDeliveryPartner(partner);
+            order.setDeliveryAssignmentStatus("Assigned");
+            order.setDeliveryRejectionReason(null);
+        }
+
+        order.setUpdatedAt(LocalDateTime.now());
+        SalesOrder saved = salesOrderRepository.save(order);
+        return toDto(saved);
+    }
+
+    public SalesOrderDto toDto(SalesOrder order) {
         List<SalesOrderItemDto> itemDtos = (order.getItems() != null ? order.getItems() : salesOrderItemRepository.findBySalesOrderId(order.getId()))
                 .stream().map(item -> SalesOrderItemDto.builder()
                         .id(item.getId())
@@ -173,6 +222,10 @@ public class SalesOrderService {
                 .taxAmount(order.getTaxAmount())
                 .totalAmount(order.getTotalAmount())
                 .status(order.getStatus())
+                .deliveryPartnerId(order.getDeliveryPartner() != null ? order.getDeliveryPartner().getId() : null)
+                .deliveryPartnerName(order.getDeliveryPartner() != null ? order.getDeliveryPartner().getName() : null)
+                .deliveryAssignmentStatus(order.getDeliveryAssignmentStatus())
+                .deliveryRejectionReason(order.getDeliveryRejectionReason())
                 .createdAt(order.getCreatedAt())
                 .items(itemDtos)
                 .build();

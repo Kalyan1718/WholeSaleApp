@@ -34,7 +34,7 @@ export default function HomePage({ onOpenTiers }) {
   }, []);
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 pb-24 sm:pb-12 space-y-4">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-2 pb-[73px] sm:pb-4 space-y-4">
       {/* 1. Hero Promotional Banner Carousel (Dynamic from API) */}
       <HeroBanner />
 

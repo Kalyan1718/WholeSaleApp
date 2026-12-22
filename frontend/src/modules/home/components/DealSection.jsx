@@ -9,7 +9,7 @@ export default function DealSection({ category, products, onOpenTiers }) {
   if (!products || products.length === 0) return null;
 
   return (
-    <section className="my-4 bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/80 shadow-xs">
+    <section className="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/80 shadow-xs">
       {/* Category Header with Chevron (Matches Reference Image 2: Category Name with > arrow) */}
       <div 
         onClick={() => navigate(`/category/${category.id}`)}

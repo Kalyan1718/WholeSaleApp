@@ -13,5 +13,6 @@ import java.util.List;
 public class SalesOrderCreateRequest {
     private Long customerId;
     private Long warehouseId;
+    private String paymentMethod;
     private List<SalesOrderItemDto> items;
 }

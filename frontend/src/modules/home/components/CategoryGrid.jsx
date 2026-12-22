@@ -25,17 +25,12 @@ export default function CategoryGrid({ categories = [] }) {
   }
 
   return (
-    <section className="my-4 bg-white rounded-2xl p-3 sm:p-5 border border-slate-200/80 shadow-xs">
+    <section className="bg-white rounded-2xl p-3 sm:p-5 border border-slate-200/80 shadow-xs">
       {/* Section Title */}
       <div className="flex items-center justify-between mb-3.5">
-        <div>
-          <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-            Shop by Categories
-          </h2>
-          <p className="text-xs text-slate-500">
-            Select a department to view wholesale price lists
-          </p>
-        </div>
+        <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+          Shop by Categories
+        </h2>
 
         <button
           onClick={() => navigate(categories[0]?.id ? `/category/${categories[0].id}` : '/category')}

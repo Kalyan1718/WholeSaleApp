@@ -27,6 +27,10 @@ public class SalesOrderDto {
     private BigDecimal taxAmount;
     private BigDecimal totalAmount;
     private String status;
+    private Long deliveryPartnerId;
+    private String deliveryPartnerName;
+    private String deliveryAssignmentStatus;
+    private String deliveryRejectionReason;
     private LocalDateTime createdAt;
     private List<SalesOrderItemDto> items;
 }

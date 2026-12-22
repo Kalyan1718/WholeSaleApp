@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.harinifoods.wholesale.modules.delivery.model.DeliveryPartner;
 import com.harinifoods.wholesale.modules.party.customer.model.Customer;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
@@ -73,6 +74,16 @@ public class SalesOrder {
     @Column(length = 30)
     @Builder.Default
     private String status = "Pending";
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "delivery_partner_id")
+    private DeliveryPartner deliveryPartner;
+
+    @Column(name = "delivery_assignment_status", length = 30)
+    private String deliveryAssignmentStatus;
+
+    @Column(name = "delivery_rejection_reason", length = 255)
+    private String deliveryRejectionReason;
 
     @Column(name = "created_by")
     private Long createdBy;

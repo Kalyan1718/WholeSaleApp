@@ -28,13 +28,13 @@ public class CustomerLedgerService {
     private final CustomerRepository customerRepository;
 
     public List<LedgerEntryDto> listByCustomer(Long customerId) {
-        return customerLedgerRepository.findByCustomerIdOrderByTransactionDateDescCreatedAtDesc(customerId).stream()
+        return customerLedgerRepository.findByCustomerIdOrderByTransactionDateDescCreatedAtDescIdDesc(customerId).stream()
                 .map(this::toDto)
                 .collect(Collectors.toList());
     }
 
     public BigDecimal getCurrentBalance(Long customerId) {
-        return customerLedgerRepository.findTopByCustomerIdOrderByTransactionDateDescCreatedAtDesc(customerId)
+        return customerLedgerRepository.findTopByCustomerIdOrderByTransactionDateDescCreatedAtDescIdDesc(customerId)
                 .map(CustomerLedger::getBalance)
                 .orElse(BigDecimal.ZERO);
     }
@@ -44,15 +44,16 @@ public class CustomerLedgerService {
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + customerId));
 
         BigDecimal currentBalance = getCurrentBalance(customerId);
+        BigDecimal outstanding = currentBalance.compareTo(BigDecimal.ZERO) > 0 ? currentBalance : BigDecimal.ZERO;
         BigDecimal creditLimit = customer.getCreditLimit() != null ? customer.getCreditLimit() : BigDecimal.ZERO;
-        BigDecimal availableCredit = creditLimit.subtract(currentBalance);
+        BigDecimal availableCredit = creditLimit.subtract(outstanding);
 
         return CustomerBalanceDto.builder()
                 .customerId(customer.getId())
                 .customerName(customer.getName())
                 .creditLimit(creditLimit)
                 .creditDays(customer.getCreditDays())
-                .outstandingBalance(currentBalance)
+                .outstandingBalance(outstanding)
                 .availableCredit(availableCredit.compareTo(BigDecimal.ZERO) > 0 ? availableCredit : BigDecimal.ZERO)
                 .build();
     }
@@ -60,7 +61,8 @@ public class CustomerLedgerService {
     @Transactional
     public CustomerLedger recordDebit(Customer customer, Long invoiceId, BigDecimal amount, String description) {
         BigDecimal currentBalance = getCurrentBalance(customer.getId());
-        BigDecimal newBalance = currentBalance.add(amount);
+        BigDecimal effectiveBalance = currentBalance.compareTo(BigDecimal.ZERO) > 0 ? currentBalance : BigDecimal.ZERO;
+        BigDecimal newBalance = effectiveBalance.add(amount);
 
         CustomerLedger entry = CustomerLedger.builder()
                 .customer(customer)
@@ -80,7 +82,11 @@ public class CustomerLedgerService {
     @Transactional
     public CustomerLedger recordCredit(Customer customer, Long paymentId, BigDecimal amount, String description) {
         BigDecimal currentBalance = getCurrentBalance(customer.getId());
-        BigDecimal newBalance = currentBalance.subtract(amount);
+        BigDecimal effectiveBalance = currentBalance.compareTo(BigDecimal.ZERO) > 0 ? currentBalance : BigDecimal.ZERO;
+        BigDecimal newBalance = effectiveBalance.subtract(amount);
+        if (newBalance.compareTo(BigDecimal.ZERO) < 0) {
+            newBalance = BigDecimal.ZERO;
+        }
 
         CustomerLedger entry = CustomerLedger.builder()
                 .customer(customer)

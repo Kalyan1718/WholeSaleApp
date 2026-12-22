@@ -61,4 +61,13 @@ public class SalesOrderController {
         SalesOrderDto updated = salesOrderService.updateStatus(id, status);
         return ResponseEntity.ok(ApiResponse.success(updated));
     }
+
+    @PatchMapping("/{id}/assign-delivery")
+    public ResponseEntity<ApiResponse<SalesOrderDto>> assignDeliveryPartner(
+            @PathVariable Long id,
+            @RequestBody Map<String, Long> body) {
+        Long deliveryPartnerId = body != null ? body.get("deliveryPartnerId") : null;
+        SalesOrderDto updated = salesOrderService.assignDeliveryPartner(id, deliveryPartnerId);
+        return ResponseEntity.ok(ApiResponse.success(updated));
+    }
 }

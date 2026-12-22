@@ -11,5 +11,6 @@ import com.harinifoods.wholesale.modules.sales.model.SalesOrder;
 @Repository
 public interface SalesOrderRepository extends JpaRepository<SalesOrder, Long> {
     List<SalesOrder> findByCustomerIdOrderByCreatedAtDesc(Long customerId);
+    List<SalesOrder> findByDeliveryPartnerIdOrderByCreatedAtDesc(Long deliveryPartnerId);
     Optional<SalesOrder> findByOrderNumber(String orderNumber);
 }

@@ -11,8 +11,8 @@ export default function CategoryRail({ categories, selectedCategoryId, onSelectC
   }, [selectedCategoryId]);
 
   return (
-    <aside className="w-20 sm:w-28 md:w-36 shrink-0 bg-slate-50 border-r border-slate-200 overflow-y-auto thin-scrollbar overscroll-contain h-full pb-24 sm:pb-8">
-      <div className="py-1.5 space-y-1">
+    <aside className="w-20 sm:w-28 md:w-36 shrink-0 bg-slate-50 border-r border-slate-200 overflow-y-auto thin-scrollbar overscroll-contain h-full">
+      <div>
         {categories.map((cat) => {
           const isSelected = cat.id === selectedCategoryId;
           return (

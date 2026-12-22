@@ -4,7 +4,6 @@ import { useCart } from '../modules/cart/context/CartContext';
 import { useAuth } from '../modules/auth/context/AuthContext';
 import { api } from '../services/api';
 import AddressSelector from '../modules/checkout/components/AddressSelector';
-import GstInvoiceCard from '../modules/checkout/components/GstInvoiceCard';
 import PaymentOptions from '../modules/checkout/components/PaymentOptions';
 import OrderReceiptModal from '../modules/checkout/components/OrderReceiptModal';
 import { ArrowLeft, ShieldCheck, Sparkles, CheckCircle2, AlertCircle } from 'lucide-react';
@@ -14,21 +13,19 @@ export default function CheckoutPage() {
   const { 
     cartItems, 
     subtotal, 
+    totalMrp,
     wholesaleTierSavings, 
+    totalRetailSavings,
     deliveryFee, 
-    gstAmount, 
     grandTotal, 
     clearCart,
-    totalItemsCount 
+    totalItemsCount,
+    setIsCartOpen 
   } = useCart();
   const { currentUser } = useAuth();
 
   const [selectedAddressId, setSelectedAddressId] = useState(1);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('credit');
-  const [gstDetails, setGstDetails] = useState({
-    gstin: currentUser?.gstNumber || currentUser?.gstin || '',
-    businessName: currentUser?.name || ''
-  });
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState(null);
   const [orderError, setOrderError] = useState('');
@@ -56,6 +53,7 @@ export default function CheckoutPage() {
       const orderPayload = {
         customerId: currentUser?.id,
         warehouseId: 1,
+        paymentMethod: selectedPaymentMethod,
         items: cartItems.map(item => ({
           productVariantId: item.variantId || item.id,
           quantity: item.qty,
@@ -67,7 +65,7 @@ export default function CheckoutPage() {
       const placed = await api.createOrder(orderPayload);
       setConfirmedOrder({
         ...placed,
-        customerName: gstDetails.businessName || currentUser?.name || placed.customerName,
+        customerName: currentUser?.name || placed.customerName,
         paymentStatus: selectedPaymentMethod === 'credit' 
           ? 'Credit (15 Days Net)' 
           : selectedPaymentMethod === 'upi' 
@@ -89,17 +87,24 @@ export default function CheckoutPage() {
       {/* Top Header */}
       <div className="flex items-center gap-3">
         <button
-          onClick={() => navigate(-1)}
+          onClick={() => {
+            if (window.history.length > 1) {
+              navigate(-1);
+            } else {
+              navigate('/');
+            }
+            setIsCartOpen(true);
+          }}
           className="p-1 rounded-full text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div>
           <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
-            Review Wholesale Order & Commercial Checkout
+            Checkout
           </h1>
           <p className="text-xs text-slate-500">
-            Confirm delivery destination, GST invoice, and payment terms
+            Confirm delivery destination and payment terms
           </p>
         </div>
       </div>
@@ -120,12 +125,7 @@ export default function CheckoutPage() {
             onSelectAddress={setSelectedAddressId}
           />
 
-          {/* Step 2: GST Tax Invoice */}
-          <GstInvoiceCard
-            onGstDetailsChange={setGstDetails}
-          />
-
-          {/* Step 3: Payment Method */}
+          {/* Step 2: Payment Method */}
           <PaymentOptions
             selectedMethod={selectedPaymentMethod}
             onSelectMethod={setSelectedPaymentMethod}
@@ -136,7 +136,7 @@ export default function CheckoutPage() {
         <div className="space-y-4">
           <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs sticky top-20">
             <h3 className="text-sm font-bold text-slate-900 pb-2 border-b border-slate-100">
-              Commercial Order Summary
+              Order Summary
             </h3>
 
             {/* Savings Callout */}
@@ -153,20 +153,28 @@ export default function CheckoutPage() {
                 <span>Total Sacks / Units:</span>
                 <span className="font-bold text-slate-900">{totalItemsCount} units</span>
               </div>
+              {totalMrp > subtotal && (
+                <div className="flex justify-between text-slate-500">
+                  <span>Total MRP:</span>
+                  <span className="line-through">₹{totalMrp.toFixed(2)}</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span>Wholesale Subtotal:</span>
                 <span className="font-bold text-slate-900">₹{subtotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
-                <span>GST (5% ITC Eligible):</span>
-                <span className="font-bold text-slate-900">₹{gstAmount.toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Commercial Freight:</span>
+                <span>Delivery Charges:</span>
                 <span className={`font-bold ${deliveryFee === 0 ? 'text-emerald-700' : 'text-slate-900'}`}>
                   {deliveryFee === 0 ? 'FREE' : `₹${deliveryFee.toFixed(2)}`}
                 </span>
               </div>
+              {totalRetailSavings > 0 && (
+                <div className="flex justify-between text-emerald-700 font-bold bg-emerald-50/80 p-1.5 rounded-lg border border-emerald-100">
+                  <span>Saved:</span>
+                  <span>- ₹{totalRetailSavings.toFixed(2)}</span>
+                </div>
+              )}
             </div>
 
             {/* Total */}
@@ -184,7 +192,7 @@ export default function CheckoutPage() {
               className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-sm shadow-md shadow-emerald-700/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>{isPlacingOrder ? 'Processing Invoice...' : 'Place B2B Wholesale Order'}</span>
+              <span>{isPlacingOrder ? 'Processing Invoice...' : 'Place Order'}</span>
             </button>
 
             <div className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-slate-400 text-center">
@@ -199,7 +207,10 @@ export default function CheckoutPage() {
       {confirmedOrder && (
         <OrderReceiptModal
           orderData={confirmedOrder}
-          onClose={() => setConfirmedOrder(null)}
+          onClose={() => {
+            setConfirmedOrder(null);
+            navigate('/orders');
+          }}
         />
       )}
     </div>

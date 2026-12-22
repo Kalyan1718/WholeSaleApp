@@ -1,21 +1,119 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Store, ArrowLeft, ShieldCheck, Download, RefreshCw } from 'lucide-react';
+import { Store, LogOut, ShoppingCart, Users, Warehouse, Package, UserPlus } from 'lucide-react';
 import { useAuth } from '../modules/auth/context/AuthContext';
+import { api } from '../services/api';
 import AdminStats from '../modules/admin/components/AdminStats';
 import ProductPricingManager from '../modules/admin/components/ProductPricingManager';
 import AdminOrdersTable from '../modules/admin/components/AdminOrdersTable';
+import AdminCustomersTable from '../modules/admin/components/AdminCustomersTable';
+import AdminInventoryTable from '../modules/admin/components/AdminInventoryTable';
+import AdminPartnersManager from '../modules/admin/components/AdminPartnersManager';
+
+const TABS = [
+  { id: 'catalog', label: 'Catalog & Pricing', icon: Package },
+  { id: 'orders', label: 'Orders', icon: ShoppingCart },
+  { id: 'customers', label: 'Customers', icon: Users },
+  { id: 'inventory', label: 'Inventory', icon: Warehouse },
+  { id: 'partners', label: 'Partners & Onboarding', icon: UserPlus }
+];
 
 export default function AdminDashboardPage() {
   const navigate = useNavigate();
-  const { loginAsCustomer, currentUser } = useAuth();
+  const { logout, currentUser } = useAuth();
+
+  const [activeSection, setActiveSection] = useState('catalog');
+  const [inventoryInitialFilter, setInventoryInitialFilter] = useState('All');
+  const [products, setProducts] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [customers, setCustomers] = useState([]);
+  const [inventory, setInventory] = useState([]);
+  const [deliveryPartners, setDeliveryPartners] = useState([]);
+  const [suppliers, setSuppliers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadDashboardData = useCallback(async () => {
+    try {
+      const [productsRes, ordersRes, customersRes, inventoryRes, partnersRes, suppliersRes] = await Promise.all([
+        api.getProducts(),
+        api.getAllOrders(),
+        api.getAllCustomers(),
+        api.getInventory(),
+        api.getAllDeliveryPartners(),
+        api.getAllSuppliers()
+      ]);
+      setProducts(productsRes || []);
+      setOrders(ordersRes || []);
+      setCustomers(customersRes || []);
+      setInventory(inventoryRes || []);
+      setDeliveryPartners(partnersRes || []);
+      setSuppliers(suppliersRes || []);
+    } catch (err) {
+      console.warn('Failed to load admin dashboard data:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const refreshInventory = useCallback(async () => {
+    try {
+      const inventoryRes = await api.getInventory();
+      setInventory(inventoryRes || []);
+    } catch (err) {
+      console.warn('Failed to refresh inventory:', err);
+    }
+  }, []);
+
+  const refreshProducts = useCallback(async () => {
+    try {
+      const productsRes = await api.getProducts();
+      setProducts(productsRes || []);
+    } catch (err) {
+      console.warn('Failed to refresh products:', err);
+    }
+  }, []);
+
+  const refreshOrders = useCallback(async () => {
+    try {
+      const ordersRes = await api.getAllOrders();
+      setOrders(ordersRes || []);
+    } catch (err) {
+      console.warn('Failed to refresh orders:', err);
+    }
+  }, []);
+
+  const refreshPartners = useCallback(async () => {
+    try {
+      const [customersRes, partnersRes, suppliersRes] = await Promise.all([
+        api.getAllCustomers(),
+        api.getAllDeliveryPartners(),
+        api.getAllSuppliers()
+      ]);
+      setCustomers(customersRes || []);
+      setDeliveryPartners(partnersRes || []);
+      setSuppliers(suppliersRes || []);
+    } catch (err) {
+      console.warn('Failed to refresh partners:', err);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadDashboardData();
+  }, [loadDashboardData]);
+
+  const handleSelectSection = (section, statKey) => {
+    if (section === 'inventory') {
+      setInventoryInitialFilter(statKey === 'inventory' ? 'Low Stock' : 'All');
+    }
+    setActiveSection(section);
+  };
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 pb-24 space-y-4">
+    <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4 pb-4 space-y-3">
       {/* Top Admin Bar */}
-      <div className="bg-slate-900 text-white rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+      <div className="bg-gradient-to-r from-emerald-700 to-emerald-600 text-white rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-lg shadow-emerald-700/20">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center font-bold text-white shadow-md shadow-emerald-600/30 shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/20 flex items-center justify-center font-bold text-white shadow-xs shrink-0">
             <Store className="w-6 h-6" />
           </div>
           <div className="min-w-0">
@@ -23,38 +121,117 @@ export default function AdminDashboardPage() {
               <h1 className="text-lg sm:text-xl font-black tracking-tight truncate">
                 Harini Foods Wholesale Admin
               </h1>
-              <span className="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/30 uppercase">
+              <span className="bg-white/15 text-white text-[10px] font-bold px-2 py-0.5 rounded-full border border-white/25 uppercase">
                 Hub Active
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5 line-clamp-1">
+            <p className="text-xs text-emerald-100 mt-0.5 line-clamp-1">
               Central Mandi Operations • Branch: Visakhapatnam Central Distribution Yard
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {currentUser?.name && (
+            <span className="hidden sm:inline-block text-xs text-emerald-50 font-semibold px-2">
+              {currentUser.name}
+            </span>
+          )}
           <button
             onClick={() => {
-              loginAsCustomer();
-              navigate('/');
+              logout();
+              navigate('/admin/login');
             }}
-            className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20 cursor-pointer"
+            className="px-3.5 py-2 bg-white hover:bg-emerald-50 text-emerald-700 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Switch to B2B Buyer Store</span>
+            <LogOut className="w-4 h-4" />
+            <span>Logout</span>
           </button>
         </div>
       </div>
 
-      {/* 1. Performance Metrics */}
-      <AdminStats />
+      {/* 1. Clickable Performance Metrics */}
+      <AdminStats
+        orders={orders}
+        customers={customers}
+        inventory={inventory}
+        loading={loading}
+        activeSection={activeSection}
+        onSelectSection={handleSelectSection}
+      />
 
-      {/* 2. Catalog & Tier Pricing Management */}
-      <ProductPricingManager />
+      {/* Section Navigation Tabs (Sticks cleanly at top when scrolled; table card below fits remaining viewport so zero overlap) */}
+      <div className="sticky top-0 z-30 bg-slate-50 py-2 -mx-1 px-1">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-xs">
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeSection === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => handleSelectSection(tab.id)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
-      {/* 3. Orders & Commercial Dispatch Queue */}
-      <AdminOrdersTable />
+      {/* Section Content */}
+      <div>
+        {activeSection === 'catalog' && (
+          <ProductPricingManager
+            products={products}
+            loadingProducts={loading}
+            inventory={inventory}
+            onInventoryUpdated={refreshInventory}
+            onProductsUpdated={refreshProducts}
+          />
+        )}
+
+        {activeSection === 'orders' && (
+          <AdminOrdersTable
+            orders={orders}
+            deliveryPartners={deliveryPartners}
+            loading={loading}
+            onOrderUpdated={refreshOrders}
+          />
+        )}
+
+        {activeSection === 'customers' && (
+          <AdminCustomersTable
+            customers={customers}
+            loading={loading}
+          />
+        )}
+
+        {activeSection === 'inventory' && (
+          <AdminInventoryTable
+            key={inventoryInitialFilter}
+            inventory={inventory}
+            loading={loading}
+            initialFilter={inventoryInitialFilter}
+            onInventoryUpdated={refreshInventory}
+          />
+        )}
+
+        {activeSection === 'partners' && (
+          <AdminPartnersManager
+            deliveryPartners={deliveryPartners}
+            suppliers={suppliers}
+            loading={loading}
+            onRefresh={refreshPartners}
+          />
+        )}
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, FileText, ArrowRight, Printer, Calendar, Truck } from 'lucide-react';
+import { CheckCircle2, ArrowRight, Printer, Truck, X } from 'lucide-react';
 
 export default function OrderReceiptModal({ orderData, onClose }) {
   const navigate = useNavigate();
@@ -8,11 +8,25 @@ export default function OrderReceiptModal({ orderData, onClose }) {
   if (!orderData) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 animate-fadeIn">
-      <div className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 animate-fadeIn"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200"
+      >
         
         {/* Success Banner */}
-        <div className="bg-gradient-to-r from-emerald-700 to-teal-700 text-white p-6 text-center">
+        <div className="relative bg-gradient-to-r from-emerald-700 to-teal-700 text-white p-6 text-center">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close order receipt"
+            className="absolute top-3 right-3 p-1.5 rounded-full text-emerald-100 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
           <div className="w-14 h-14 rounded-full bg-white/20 backdrop-blur-xs flex items-center justify-center mx-auto mb-3 shadow-inner">
             <CheckCircle2 className="w-8 h-8 text-white" />
           </div>
@@ -44,7 +58,7 @@ export default function OrderReceiptModal({ orderData, onClose }) {
               <span className="font-bold text-slate-800">{orderData.customerName}</span>
             </div>
             <div className="flex justify-between pb-1.5 border-b border-slate-200 font-medium">
-              <span className="text-slate-500">GST Invoice Number:</span>
+              <span className="text-slate-500">Invoice Number:</span>
               <span className="font-mono font-bold text-emerald-800">{orderData.gstInvoiceNo}</span>
             </div>
             <div className="flex justify-between pb-1.5 border-b border-slate-200 font-medium">
@@ -74,7 +88,7 @@ export default function OrderReceiptModal({ orderData, onClose }) {
 
           {/* Grand Total Bar */}
           <div className="pt-2 border-t border-slate-200 flex justify-between items-baseline">
-            <span className="text-xs font-bold text-slate-600">Total Bill (Incl. GST):</span>
+            <span className="text-xs font-bold text-slate-600">Total Bill:</span>
             <span className="text-lg font-black text-slate-900">
               ₹{orderData.totalAmount.toFixed(2)}
             </span>

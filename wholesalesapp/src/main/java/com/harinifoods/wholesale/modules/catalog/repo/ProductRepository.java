@@ -17,6 +17,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     Optional<Product> findByProductCode(String productCode);
 
+    Optional<Product> findFirstByCategoryIdAndNameIgnoreCase(Long categoryId, String name);
+
     @Query("SELECT p FROM Product p WHERE p.status = 'Active' " +
            "AND (:categoryIds IS NULL OR p.category.id IN :categoryIds) " +
            "AND (:brandId IS NULL OR p.brand.id = :brandId) " +

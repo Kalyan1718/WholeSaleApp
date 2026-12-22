@@ -1,53 +1,28 @@
-import React, { useState } from 'react';
-import { MapPin, Building2, Phone, CheckCircle2, Plus } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Building2, Phone, CheckCircle2, Plus } from 'lucide-react';
 import { useAuth } from '../../auth/context/AuthContext';
+import {
+  resolveCustomerAddresses,
+  getCustomerAddressStorageKey
+} from '../../../pages/CustomerAddressesPage';
 
 export default function AddressSelector({ selectedAddressId, onSelectAddress }) {
   const { currentUser } = useAuth();
 
-  // Resolve customer addresses dynamically from customer profile returned by API
-  const getInitialAddresses = () => {
-    if (currentUser?.addresses && currentUser.addresses.length > 0) {
-      return currentUser.addresses.map((addr, idx) => ({
-        id: addr.id || idx + 1,
-        label: addr.addressType ? `${addr.addressType} Location` : 'Registered Address',
-        name: currentUser.name || 'Wholesale Client',
-        contactPerson: currentUser.contactPerson || currentUser.name || 'Authorized Receiver',
-        phone: currentUser.mobile || '',
-        addressLine: [addr.addressLine1, addr.addressLine2].filter(Boolean).join(', '),
-        city: addr.city || '',
-        state: addr.state || '',
-        pincode: addr.pincode || '',
-        isDefault: addr.isDefault || idx === 0
-      }));
-    }
-
-    if (currentUser?.address || currentUser?.addressLine1 || currentUser?.deliveryAddress) {
-      const del = currentUser.deliveryAddress || {};
-      return [
-        {
-          id: 1,
-          label: 'Primary Delivery Location',
-          name: currentUser.name || 'Wholesale Client',
-          contactPerson: currentUser.contactPerson || currentUser.name || 'Authorized Receiver',
-          phone: currentUser.mobile || '',
-          addressLine: currentUser.address || currentUser.addressLine1 || del.addressLine1 || 'Main Yard',
-          city: currentUser.city || del.city || 'Visakhapatnam',
-          state: currentUser.state || del.state || 'Andhra Pradesh',
-          pincode: currentUser.pincode || del.pincode || '530001',
-          isDefault: true
-        }
-      ];
-    }
-
-    return [];
-  };
-
-  const [addresses, setAddresses] = useState(getInitialAddresses);
+  const [addresses, setAddresses] = useState(() => resolveCustomerAddresses(currentUser));
   const [showAddForm, setShowAddForm] = useState(false);
   const [newLabel, setNewLabel] = useState('');
   const [newAddress, setNewAddress] = useState('');
   const [newPin, setNewPin] = useState('');
+
+  useEffect(() => {
+    const resolved = resolveCustomerAddresses(currentUser);
+    setAddresses(resolved);
+    if (resolved.length > 0 && !resolved.some((a) => a.id === selectedAddressId)) {
+      const def = resolved.find((a) => a.isDefault) || resolved[0];
+      if (def && onSelectAddress) onSelectAddress(def.id);
+    }
+  }, [currentUser]);
 
   const handleAddNew = (e) => {
     e.preventDefault();
@@ -64,7 +39,13 @@ export default function AddressSelector({ selectedAddressId, onSelectAddress }) 
       pincode: newPin || '530001',
       isDefault: addresses.length === 0
     };
-    setAddresses([...addresses, newEntry]);
+    const nextList = [...addresses, newEntry];
+    setAddresses(nextList);
+    try {
+      localStorage.setItem(getCustomerAddressStorageKey(currentUser?.id), JSON.stringify(nextList));
+    } catch (_e) {
+      // ignore
+    }
     onSelectAddress(newEntry.id);
     setShowAddForm(false);
     setNewLabel('');

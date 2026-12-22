@@ -12,4 +12,5 @@ import com.harinifoods.wholesale.modules.catalog.model.ProductVariant;
 public interface ProductVariantRepository extends JpaRepository<ProductVariant, Long> {
     List<ProductVariant> findByProductId(Long productId);
     Optional<ProductVariant> findBySku(String sku);
+    Optional<ProductVariant> findFirstByProductIdAndVariantNameIgnoreCase(Long productId, String variantName);
 }

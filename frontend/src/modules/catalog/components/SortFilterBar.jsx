@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { SlidersHorizontal, ArrowUpDown, ChevronDown } from 'lucide-react';
 
 export default function SortFilterBar({ 
@@ -10,6 +10,18 @@ export default function SortFilterBar({
 }) {
   const [showSortDropdown, setShowSortDropdown] = useState(false);
   const [showTypeDropdown, setShowTypeDropdown] = useState(false);
+  const barRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (barRef.current && !barRef.current.contains(e.target)) {
+        setShowSortDropdown(false);
+        setShowTypeDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const sortOptions = [
     { value: 'default', label: 'Default' },
@@ -30,7 +42,7 @@ export default function SortFilterBar({
   const currentTypeLabel = typeOptions.find(o => o.value === productType)?.label || 'Product Type';
 
   return (
-    <div className="flex items-center gap-2 py-1.5 px-1 overflow-x-auto no-scrollbar relative z-20">
+    <div ref={barRef} className="flex items-center flex-wrap gap-2 py-1.5 px-1 relative z-30">
       {/* Filter Icon Button */}
       <button
         onClick={onOpenFilterModal}
@@ -51,7 +63,7 @@ export default function SortFilterBar({
         >
           <ArrowUpDown className="w-3.5 h-3.5 text-emerald-600" />
           <span>Sort by: <strong className="text-emerald-800">{currentSortLabel}</strong></span>
-          <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+          <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${showSortDropdown ? 'rotate-180' : ''}`} />
         </button>
 
         {showSortDropdown && (
@@ -86,7 +98,7 @@ export default function SortFilterBar({
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-300 transition-colors shadow-2xs cursor-pointer"
         >
           <span>{currentTypeLabel}</span>
-          <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+          <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${showTypeDropdown ? 'rotate-180' : ''}`} />
         </button>
 
         {showTypeDropdown && (

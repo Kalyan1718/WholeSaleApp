@@ -1,5 +1,6 @@
 // API Client connecting directly to Spring Boot backend
 // All data is dynamically loaded from REST endpoints - No mock fallbacks
+import { groupProductVariants } from '../modules/catalog/utils/groupProducts';
 
 /**
  * Dynamic API Base URL resolver:
@@ -37,23 +38,36 @@ if (typeof window !== 'undefined') {
   window.__getApiBaseUrl = getApiBaseUrl;
 }
 
-// Helper to get active user role for API requests
+// Helper to get active user role for API requests based on current portal route
 function getAuthHeaders() {
-  const saved = localStorage.getItem('wholesale_user');
+  const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
+  let storageKey = 'wholesale_customer_user';
+  let fallbackRole = 'CUSTOMER';
+
+  if (pathname.startsWith('/admin')) {
+    storageKey = 'wholesale_admin_user';
+    fallbackRole = 'ADMIN';
+  } else if (pathname.startsWith('/delivery')) {
+    storageKey = 'wholesale_delivery_user';
+    fallbackRole = 'DELIVERY_PARTNER';
+  }
+
+  const saved = localStorage.getItem(storageKey) || localStorage.getItem('wholesale_user');
   if (saved) {
     try {
       const user = JSON.parse(saved);
+      const role = user.role || user.userType || fallbackRole;
       return {
-        'X-User-Role': user.role || user.userType || 'CUSTOMER',
-        'X-Role': user.role || user.userType || 'CUSTOMER',
+        'X-User-Role': role,
+        'X-Role': role,
       };
     } catch (_e) {
       // ignore
     }
   }
   return {
-    'X-User-Role': 'CUSTOMER',
-    'X-Role': 'CUSTOMER'
+    'X-User-Role': fallbackRole,
+    'X-Role': fallbackRole
   };
 }
 
@@ -194,10 +208,10 @@ export const api = {
       return [];
     }
 
-    return res.data.content.map(p => {
+    const mappedProducts = res.data.content.map(p => {
       const firstVariant = (p.variants && p.variants.length > 0) ? p.variants[0] : null;
       const basePrice = firstVariant?.basePrice != null ? Number(firstVariant.basePrice) : 0;
-      const mrpPrice = firstVariant?.mrp != null ? Number(firstVariant.mrp) : Math.round(basePrice * 1.15);
+      const mrpPrice = firstVariant?.mrp != null ? Number(firstVariant.mrp) : 0;
 
       const tiers = (firstVariant?.tiers && firstVariant.tiers.length > 0)
         ? firstVariant.tiers.map(t => {
@@ -213,7 +227,7 @@ export const api = {
 
       const highlightTier = tiers.length > 1
         ? `${tiers[1].minQty}+ units @ ₹${tiers[1].price.toFixed(2)}`
-        : (tiers.length > 0 ? `${tiers[0].minQty}+ units @ ₹${tiers[0].price.toFixed(2)}` : null);
+        : null;
 
       return {
         id: p.id,
@@ -237,6 +251,8 @@ export const api = {
         highlightTier
       };
     });
+
+    return groupProductVariants(mappedProducts);
   },
 
   getProductById: async (id) => {
@@ -248,7 +264,7 @@ export const api = {
     const p = res.data;
     const firstVariant = (p.variants && p.variants.length > 0) ? p.variants[0] : null;
     const basePrice = firstVariant?.basePrice != null ? Number(firstVariant.basePrice) : 0;
-    const mrpPrice = firstVariant?.mrp != null ? Number(firstVariant.mrp) : Math.round(basePrice * 1.15);
+    const mrpPrice = firstVariant?.mrp != null ? Number(firstVariant.mrp) : 0;
 
     const tiers = (firstVariant?.tiers && firstVariant.tiers.length > 0)
       ? firstVariant.tiers.map(t => {
@@ -292,6 +308,28 @@ export const api = {
     return res?.data;
   },
 
+  importProductsExcel: async (file) => {
+    const baseUrl = getApiBaseUrl();
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const res = await fetch(`${baseUrl}/products/import`, {
+      method: 'POST',
+      headers: {
+        ...getAuthHeaders()
+      },
+      body: formData
+    });
+
+    const json = await res.json().catch(() => null);
+    if (!res.ok) {
+      throw new Error(json?.message || `Excel upload failed (HTTP ${res.status})`);
+    }
+    return json?.data;
+  },
+
+  getPriceListTemplateUrl: () => `${getApiBaseUrl()}/products/import/template`,
+
   calculatePrice: (product, qty) => {
     if (!product || !product.tiers || product.tiers.length === 0) {
       return product ? product.price : 0;
@@ -300,6 +338,39 @@ export const api = {
       .reverse()
       .find(t => qty >= t.minQty);
     return matchedTier ? matchedTier.price : product.price;
+  },
+
+  // --------------------------------------------------------------------------
+  // Admin Authentication
+  // --------------------------------------------------------------------------
+  loginAdmin: async (mobile, password) => {
+    const cleanMobile = (mobile || '').trim();
+    if (!cleanMobile) throw new Error('Please enter registered admin mobile number');
+    if (!password) throw new Error('Please enter your password');
+
+    const res = await fetchApi('/users/login', {
+      method: 'POST',
+      body: JSON.stringify({ mobile: cleanMobile, password })
+    });
+
+    if (!res || !res.data) {
+      throw new Error(res?.message || 'Admin login failed. Please check your credentials.');
+    }
+
+    const roles = Array.isArray(res.data.roles)
+      ? res.data.roles.map((r) => String(r).toUpperCase())
+      : [];
+    const hasAdminRole = roles.includes('ADMIN') || roles.includes('ADMINISTRATOR');
+
+    if (!hasAdminRole) {
+      throw new Error('Access denied. This account does not have Admin privileges.');
+    }
+
+    return {
+      ...res.data,
+      role: 'ADMIN',
+      userType: 'ADMIN'
+    };
   },
 
   // --------------------------------------------------------------------------
@@ -403,6 +474,49 @@ export const api = {
   },
 
   // --------------------------------------------------------------------------
+  // Customer Cart
+  // --------------------------------------------------------------------------
+  getCart: async (customerId) => {
+    if (!customerId) return null;
+    const res = await safeFetch(`/customers/${customerId}/cart`);
+    return res?.data || null;
+  },
+
+  addToCartApi: async (customerId, productVariantId, quantity) => {
+    if (!customerId || !productVariantId) return null;
+    const res = await safeFetch(`/customers/${customerId}/cart/items`, {
+      method: 'POST',
+      body: JSON.stringify({ productVariantId, quantity })
+    });
+    return res?.data || null;
+  },
+
+  updateCartItemApi: async (customerId, variantId, quantity) => {
+    if (!customerId || !variantId) return null;
+    const res = await safeFetch(`/customers/${customerId}/cart/items/${variantId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ quantity })
+    });
+    return res?.data || null;
+  },
+
+  removeCartItemApi: async (customerId, variantId) => {
+    if (!customerId || !variantId) return null;
+    const res = await safeFetch(`/customers/${customerId}/cart/items/${variantId}`, {
+      method: 'DELETE'
+    });
+    return res?.data || null;
+  },
+
+  clearCartApi: async (customerId) => {
+    if (!customerId) return null;
+    const res = await safeFetch(`/customers/${customerId}/cart`, {
+      method: 'DELETE'
+    });
+    return res?.data || null;
+  },
+
+  // --------------------------------------------------------------------------
   // Customer Credit Ledger
   // --------------------------------------------------------------------------
   getCustomerBalance: async (customerId) => {
@@ -436,6 +550,10 @@ export const api = {
       itemsCount: (o.items || []).reduce((sum, item) => sum + (Number(item.quantity) || 1), 0),
       totalAmount: Number(o.totalAmount || o.subtotal || 0),
       status: o.status || 'Processing',
+      deliveryPartnerId: o.deliveryPartnerId || null,
+      deliveryPartnerName: o.deliveryPartnerName || null,
+      deliveryAssignmentStatus: o.deliveryAssignmentStatus || null,
+      deliveryRejectionReason: o.deliveryRejectionReason || null,
       items: (o.items || []).map(i => ({
         name: i.variantName || i.sku || `Product #${i.productVariantId}`,
         qty: Number(i.quantity) || 1,
@@ -461,6 +579,10 @@ export const api = {
       itemsCount: (o.items || []).reduce((sum, item) => sum + (Number(item.quantity) || 1), 0),
       totalAmount: Number(o.totalAmount || o.subtotal || 0),
       status: o.status || 'Processing',
+      deliveryPartnerId: o.deliveryPartnerId || null,
+      deliveryPartnerName: o.deliveryPartnerName || null,
+      deliveryAssignmentStatus: o.deliveryAssignmentStatus || null,
+      deliveryRejectionReason: o.deliveryRejectionReason || null,
       items: (o.items || []).map(i => ({
         name: i.variantName || i.sku || `Product #${i.productVariantId}`,
         qty: Number(i.quantity) || 1,
@@ -551,6 +673,117 @@ export const api = {
     const res = await fetchApi('/inventory/adjust', {
       method: 'PATCH',
       body: JSON.stringify(adjustmentRequest)
+    });
+    return res?.data;
+  },
+
+  // --------------------------------------------------------------------------
+  // Delivery Partner Authentication, Assignment & Fulfillment
+  // --------------------------------------------------------------------------
+  assignDeliveryPartner: async (orderId, deliveryPartnerId) => {
+    const res = await fetchApi(`/sales/orders/${orderId}/assign-delivery`, {
+      method: 'PATCH',
+      body: JSON.stringify({ deliveryPartnerId: deliveryPartnerId || null })
+    });
+    return res?.data;
+  },
+
+  getAllDeliveryPartners: async () => {
+    const res = await safeFetch('/delivery-partners');
+    return res?.data || [];
+  },
+
+  registerDeliveryPartner: async (partnerData) => {
+    const res = await fetchApi('/delivery-partners', {
+      method: 'POST',
+      body: JSON.stringify(partnerData)
+    });
+    if (!res || !res.data) {
+      throw new Error(res?.message || 'Delivery partner registration failed.');
+    }
+    return {
+      ...res.data,
+      role: 'DELIVERY_PARTNER',
+      userType: 'DELIVERY_PARTNER'
+    };
+  },
+
+  loginDeliveryPartner: async (mobile, password) => {
+    const cleanMobile = (mobile || '').trim();
+    if (!cleanMobile) throw new Error('Please enter registered mobile number');
+    if (!password) throw new Error('Please enter your password');
+
+    const res = await fetchApi('/delivery-partners/login', {
+      method: 'POST',
+      body: JSON.stringify({ mobile: cleanMobile, password })
+    });
+    if (!res || !res.data) {
+      throw new Error(res?.message || 'Delivery partner login failed.');
+    }
+    return {
+      ...res.data,
+      role: 'DELIVERY_PARTNER',
+      userType: 'DELIVERY_PARTNER'
+    };
+  },
+
+  getDeliveryPartnerOrders: async (partnerId, { status, assignmentStatus } = {}) => {
+    if (!partnerId) return [];
+    const params = new URLSearchParams();
+    if (status && status !== 'All') params.append('status', status);
+    if (assignmentStatus && assignmentStatus !== 'All') params.append('assignmentStatus', assignmentStatus);
+    const qs = params.toString() ? `?${params.toString()}` : '';
+    const res = await safeFetch(`/delivery-partners/${partnerId}/orders${qs}`);
+    const list = res?.data || [];
+    return list.map(o => ({
+      id: o.orderNumber || `SO-${o.id}`,
+      orderId: o.id,
+      orderDate: o.orderDate ? String(o.orderDate) : (o.createdAt ? String(o.createdAt).split('T')[0] : 'Recent'),
+      deliveryDate: o.requiredDelivery ? String(o.requiredDelivery) : 'Scheduled Window',
+      customerName: o.customerName || `B2B Customer #${o.customerId}`,
+      customerId: o.customerId,
+      gstInvoiceNo: `INV-26-${o.id}`,
+      paymentStatus: o.status === 'Confirmed' ? 'Credit Approved' : (o.status || 'Pending'),
+      itemsCount: (o.items || []).reduce((sum, item) => sum + (Number(item.quantity) || 1), 0),
+      totalAmount: Number(o.totalAmount || o.subtotal || 0),
+      status: o.status || 'Processing',
+      deliveryPartnerId: o.deliveryPartnerId || null,
+      deliveryPartnerName: o.deliveryPartnerName || null,
+      deliveryAssignmentStatus: o.deliveryAssignmentStatus || null,
+      deliveryRejectionReason: o.deliveryRejectionReason || null,
+      items: (o.items || []).map(i => ({
+        name: i.variantName || i.sku || `Product #${i.productVariantId}`,
+        qty: Number(i.quantity) || 1,
+        unitPrice: Number(i.unitPrice) || 0
+      }))
+    }));
+  },
+
+  getDeliveryPartnerDeliveredOrders: async (partnerId) => {
+    if (!partnerId) return [];
+    const res = await safeFetch(`/delivery-partners/${partnerId}/orders/delivered`);
+    return res?.data || [];
+  },
+
+  acceptDeliveryOrder: async (partnerId, orderId) => {
+    const res = await fetchApi(`/delivery-partners/${partnerId}/orders/${orderId}/accept`, {
+      method: 'PATCH'
+    });
+    return res?.data;
+  },
+
+  rejectDeliveryOrder: async (partnerId, orderId, reason) => {
+    const res = await fetchApi(`/delivery-partners/${partnerId}/orders/${orderId}/reject`, {
+      method: 'PATCH',
+      body: JSON.stringify({ reason: reason || '' })
+    });
+    return res?.data;
+  },
+
+  updateDeliveryOrderStatus: async (partnerId, orderId, status) => {
+    const res = await fetchApi(`/delivery-partners/${partnerId}/orders/${orderId}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status })
     });
     return res?.data;
   }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { CreditCard, QrCode, Building, Banknote, ShieldCheck } from 'lucide-react';
+import { CreditCard, Banknote } from 'lucide-react';
 import { useAuth } from '../../auth/context/AuthContext';
 import { useCart } from '../../cart/context/CartContext';
 import { api } from '../../../services/api';
@@ -33,13 +33,21 @@ export default function PaymentOptions({ selectedMethod, onSelectMethod }) {
   const availableCredit = balance?.availableCredit != null
     ? Number(balance.availableCredit)
     : Math.max(0, creditLimit - outstanding);
+  const creditDays = balance?.creditDays ?? currentUser?.creditDays ?? 15;
 
   const isCreditSufficient = availableCredit >= grandTotal && availableCredit > 0;
+
+  // Auto-switch away from disabled credit option so checkout never submits an invalid method
+  useEffect(() => {
+    if (selectedMethod === 'credit' && !isCreditSufficient) {
+      onSelectMethod('cod');
+    }
+  }, [selectedMethod, isCreditSufficient, onSelectMethod]);
 
   const paymentModes = [
     {
       id: 'credit',
-      title: 'B2B Wholesale Credit Line (Pay Later in 15 Days)',
+      title: `B2B Wholesale Credit Line (Pay Later in ${creditDays || 15} Days)`,
       badge: 'POPULAR FOR RESTAURANTS',
       icon: CreditCard,
       description: creditLimit > 0
@@ -47,22 +55,6 @@ export default function PaymentOptions({ selectedMethod, onSelectMethod }) {
         : 'Credit line inactive or pending verification',
       disabled: !isCreditSufficient,
       note: !isCreditSufficient ? 'Order exceeds available credit limit' : 'Instant dispatch without upfront payment'
-    },
-    {
-      id: 'upi',
-      title: 'Instant UPI / QR Code',
-      badge: 'ZERO FEE',
-      icon: QrCode,
-      description: 'Pay via Google Pay, PhonePe, Paytm or scan dynamic wholesale QR',
-      disabled: false
-    },
-    {
-      id: 'netbanking',
-      title: 'RTGS / NEFT / Corporate NetBanking',
-      badge: 'FOR LARGE SACKS',
-      icon: Building,
-      description: 'Harini Foods HDFC Current A/c No: 50200088991122 (IFSC: HDFC0001234)',
-      disabled: false
     },
     {
       id: 'cod',
@@ -78,7 +70,7 @@ export default function PaymentOptions({ selectedMethod, onSelectMethod }) {
     <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs">
       <div className="flex items-center gap-2 mb-3">
         <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">
-          3
+          2
         </div>
         <h3 className="text-sm sm:text-base font-bold text-slate-900">
           Wholesale Payment Method

@@ -78,4 +78,5 @@ public class CustomerCartController {
         customerCartService.clearCart(customerId);
         return ResponseEntity.ok(ApiResponse.ok("Customer cart cleared successfully"));
     }
+
 }

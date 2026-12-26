@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ShieldCheck, Phone, Lock, Eye, EyeOff, ArrowRight, AlertCircle, ArrowLeft } from 'lucide-react';
+import { Phone, Lock, Eye, EyeOff, ArrowRight, AlertCircle, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../../../services/api';
+import BrandTitle from '../../../components/common/BrandTitle';
 
 export default function AdminLoginForm() {
   const [mobile, setMobile] = useState('');
@@ -34,15 +35,17 @@ export default function AdminLoginForm() {
     <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xl max-w-md w-full mx-auto">
       {/* Brand Header */}
       <div className="text-center mb-6">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-700 to-emerald-500 flex items-center justify-center text-white mx-auto mb-3 shadow-md shadow-emerald-700/20">
-          <ShieldCheck className="w-6 h-6" />
+        <img
+          src="/images/app_logo.jpg"
+          alt="HMART"
+          className="w-20 h-20 rounded-2xl object-contain bg-white border border-slate-200/80 p-1 mx-auto mb-2.5 shadow-xs"
+        />
+        <div>
+          <BrandTitle size="lg" />
         </div>
-        <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+        <h2 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight mt-1">
           Admin Portal Login
         </h2>
-        <p className="text-xs text-slate-500 mt-1">
-          Harini Foods Wholesale • Central Operations
-        </p>
       </div>
 
       {/* Info Banner */}

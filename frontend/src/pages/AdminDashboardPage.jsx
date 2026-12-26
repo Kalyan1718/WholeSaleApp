@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Store, LogOut, ShoppingCart, Users, Warehouse, Package, UserPlus } from 'lucide-react';
+import { LogOut, ShoppingCart, Users, Warehouse, Package, UserPlus } from 'lucide-react';
 import { useAuth } from '../modules/auth/context/AuthContext';
 import { api } from '../services/api';
+import BrandTitle from '../components/common/BrandTitle';
 import AdminStats from '../modules/admin/components/AdminStats';
 import ProductPricingManager from '../modules/admin/components/ProductPricingManager';
 import AdminOrdersTable from '../modules/admin/components/AdminOrdersTable';
@@ -111,17 +112,20 @@ export default function AdminDashboardPage() {
   return (
     <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4 pb-4 space-y-3">
       {/* Top Admin Bar */}
-      <div className="bg-gradient-to-r from-emerald-700 to-emerald-600 text-white rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-lg shadow-emerald-700/20">
+      <div className="bg-gradient-to-r from-emerald-800 to-emerald-600 text-white rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-lg shadow-emerald-700/20">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/20 flex items-center justify-center font-bold text-white shadow-xs shrink-0">
-            <Store className="w-6 h-6" />
-          </div>
+          <img
+            src="/images/app_logo.jpg"
+            alt="HMART"
+            className="w-12 h-12 rounded-2xl object-contain bg-white p-1 shadow-xs shrink-0"
+          />
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lg sm:text-xl font-black tracking-tight truncate">
-                Harini Foods Wholesale Admin
+              <h1 className="flex items-center gap-2 tracking-tight truncate">
+                <BrandTitle size="md" inverted />
+                <span className="text-base sm:text-lg font-bold text-white/95">Admin</span>
               </h1>
-              <span className="bg-white/15 text-white text-[10px] font-bold px-2 py-0.5 rounded-full border border-white/25 uppercase">
+              <span className="bg-orange-500/25 text-orange-100 text-[10px] font-bold px-2 py-0.5 rounded-full border border-orange-400/40 uppercase">
                 Hub Active
               </span>
             </div>

@@ -23,15 +23,15 @@ export default function CategoryRail({ categories, selectedCategoryId, onSelectC
               className={`
                 w-full flex flex-col items-center justify-center p-2 sm:p-2.5 text-center transition-all cursor-pointer relative group
                 ${isSelected 
-                  ? 'bg-white text-emerald-950 font-bold border-l-4 border-emerald-600 shadow-2xs' 
-                  : 'text-slate-600 hover:bg-white/80 hover:text-emerald-700'}
+                  ? 'bg-white text-orange-600 font-bold border-l-4 border-orange-500 shadow-2xs' 
+                  : 'text-primary-700 hover:bg-white/80 hover:text-orange-600'}
               `}
             >
               {/* Category Thumbnail / Icon */}
               <div className={`
                 w-11 h-11 sm:w-13 sm:h-13 rounded-xl overflow-hidden mb-1 flex items-center justify-center transition-all shadow-2xs
                 ${isSelected 
-                  ? 'ring-2 ring-emerald-500 bg-emerald-50 scale-105' 
+                  ? 'ring-2 ring-orange-500 bg-orange-50 scale-105' 
                   : 'bg-white group-hover:scale-102'}
               `}>
                 {cat.image ? (
@@ -53,7 +53,7 @@ export default function CategoryRail({ categories, selectedCategoryId, onSelectC
 
               {/* Label */}
               <span className={`text-[10px] sm:text-xs leading-tight line-clamp-2 px-0.5 ${
-                isSelected ? 'font-bold text-emerald-950' : 'font-medium'
+                isSelected ? 'font-bold text-orange-600' : 'font-semibold text-primary-700'
               }`}>
                 {cat.name}
               </span>

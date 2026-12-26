@@ -178,10 +178,10 @@ export const api = {
       return [];
     }
     const gradients = [
-      'from-emerald-700 via-emerald-600 to-teal-700',
-      'from-green-800 via-emerald-700 to-emerald-900',
-      'from-teal-800 via-emerald-700 to-cyan-900',
-      'from-emerald-900 via-teal-800 to-emerald-700'
+      'from-emerald-900 via-emerald-700 to-orange-600',
+      'from-emerald-800 via-emerald-700 to-orange-500',
+      'from-emerald-950 via-emerald-800 to-orange-600',
+      'from-emerald-800 via-emerald-900 to-orange-500'
     ];
     return categories.slice(0, 4).map((cat, idx) => ({
       id: cat.id,

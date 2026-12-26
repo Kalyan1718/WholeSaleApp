@@ -13,18 +13,20 @@ export default function CategoryCatalogPage({ onOpenTiers }) {
   const [searchParams] = useSearchParams();
   const queryParam = searchParams.get('q') || '';
   const subParam = searchParams.get('sub');
+  const productIdParam = searchParams.get('productId');
 
   const [categories, setCategories] = useState([]);
   const [productsList, setProductsList] = useState([]);
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [loadingProducts, setLoadingProducts] = useState(true);
+  const [highlightedProductId, setHighlightedProductId] = useState(null);
+  const lastScrolledTargetRef = useRef(null);
 
   // Active category: If categoryId in URL, use it; if global search (?q=), search all categories
   const activeCatId = categoryId ? Number(categoryId) : (queryParam ? null : (categories[0]?.id || null));
 
   const [selectedSubId, setSelectedSubId] = useState(subParam ? Number(subParam) : null);
   const [sortBy, setSortBy] = useState('default');
-  const [productType, setProductType] = useState('all');
   const [localSearch, setLocalSearch] = useState(queryParam);
   const [debouncedSearch, setDebouncedSearch] = useState(queryParam.trim());
   const [showSearchInput, setShowSearchInput] = useState(!!queryParam);
@@ -101,17 +103,44 @@ export default function CategoryCatalogPage({ onOpenTiers }) {
   // Sync subcategory when URL ?sub= or active category changes
   useEffect(() => {
     setSelectedSubId(subParam ? Number(subParam) : null);
-    if (productsContainerRef.current) {
+    if (!productIdParam && productsContainerRef.current) {
       productsContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [activeCatId, subParam]);
+  }, [activeCatId, subParam, productIdParam]);
 
-  // Scroll products to top when subcategory changes
+  // Scroll products to top when subcategory changes (unless targeting a specific product)
   useEffect(() => {
-    if (productsContainerRef.current) {
+    if (!productIdParam && productsContainerRef.current) {
       productsContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [selectedSubId]);
+  }, [selectedSubId, productIdParam]);
+
+  // Scroll to and highlight clicked product when routed from Home page (?productId=...)
+  useEffect(() => {
+    if (!productIdParam || loadingProducts || productsList.length === 0) return;
+
+    const targetKey = `${activeCatId}-${productIdParam}`;
+    if (lastScrolledTargetRef.current === targetKey) return;
+
+    let highlightTimer;
+    const rafId = requestAnimationFrame(() => {
+      const el = document.getElementById(`catalog-product-${productIdParam}`);
+      if (el) {
+        lastScrolledTargetRef.current = targetKey;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const numericId = Number(productIdParam);
+        setHighlightedProductId(numericId);
+        highlightTimer = setTimeout(() => {
+          setHighlightedProductId((prev) => (prev === numericId ? null : prev));
+        }, 2500);
+      }
+    });
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (highlightTimer) clearTimeout(highlightTimer);
+    };
+  }, [productIdParam, loadingProducts, productsList, activeCatId]);
 
   // Filter products by category, subcategory, search, and type
   const activeSubIds = new Set([activeCatId, ...(currentCategory.subcategories || []).map(s => s.id)]);
@@ -148,7 +177,7 @@ export default function CategoryCatalogPage({ onOpenTiers }) {
   const handleShare = () => {
     if (navigator.share) {
       navigator.share({
-        title: `${currentCategory.name} - Harini Foods Wholesale`,
+        title: `${currentCategory.name} - HMART`,
         url: window.location.href,
       }).catch(() => {});
     } else {
@@ -243,13 +272,10 @@ export default function CategoryCatalogPage({ onOpenTiers }) {
             />
           )}
 
-          {/* Sort & Filter Bar */}
+          {/* Sort Bar */}
           <SortFilterBar
             sortBy={sortBy}
             onSortChange={setSortBy}
-            productType={productType}
-            onProductTypeChange={setProductType}
-            onOpenFilterModal={() => {}}
           />
 
           {/* Section Divider Header */}
@@ -291,8 +317,10 @@ export default function CategoryCatalogPage({ onOpenTiers }) {
               {products.map((product) => (
                 <ProductCard
                   key={product.id}
+                  id={`catalog-product-${product.id}`}
                   product={product}
                   layout="list"
+                  isHighlighted={highlightedProductId === product.id}
                   onOpenTiers={onOpenTiers}
                 />
               ))}

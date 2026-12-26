@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { 
   Search, 
   ShoppingBag, 
   User, 
   LogIn,
+  LogOut,
   X,
   Menu,
   Home,
@@ -16,12 +18,13 @@ import {
 import { useCart } from '../../modules/cart/context/CartContext';
 import { useAuth } from '../../modules/auth/context/AuthContext';
 import { api } from '../../services/api';
+import BrandTitle from './BrandTitle';
 
 export default function Header({ searchQuery, onSearchChange }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { totalItemsCount, subtotal, setIsCartOpen } = useCart();
-  const { currentUser, isSupplier } = useAuth();
+  const { totalItemsCount, subtotal, isCartOpen, setIsCartOpen } = useCart();
+  const { currentUser, isSupplier, logout } = useAuth();
 
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -36,6 +39,13 @@ export default function Header({ searchQuery, onSearchChange }) {
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [location.pathname]);
+
+  // Allow other overlays (e.g., CartDrawer) to open the mobile navigation drawer
+  useEffect(() => {
+    const handleOpenMenu = () => setIsMobileMenuOpen(true);
+    window.addEventListener('hmart:open-mobile-menu', handleOpenMenu);
+    return () => window.removeEventListener('hmart:open-mobile-menu', handleOpenMenu);
+  }, []);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -149,22 +159,12 @@ export default function Header({ searchQuery, onSearchChange }) {
         <div className="max-w-7xl mx-auto flex items-center justify-center sm:justify-start">
           {/* Logo & Brand */}
           <Link to="/login" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-700 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-emerald-700/20 group-hover:scale-105 transition-transform">
-              <span className="text-xl font-black tracking-tight">H</span>
-            </div>
-            <div>
-              <div className="flex items-center gap-1">
-                <span className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 group-hover:text-emerald-700 transition-colors">
-                  HARINI<span className="text-emerald-600 font-black">WHOLESALE</span>
-                </span>
-                <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-wider">
-                  B2B
-                </span>
-              </div>
-              <p className="text-[10px] text-slate-500 leading-none">
-                Direct Farm & Mill Bulk Supply
-              </p>
-            </div>
+            <img
+              src="/images/app_logo.jpg"
+              alt="HMART"
+              className="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200/80 p-0.5 shadow-xs group-hover:scale-105 transition-transform"
+            />
+            <BrandTitle size="md" />
           </Link>
         </div>
       </header>
@@ -191,17 +191,12 @@ export default function Header({ searchQuery, onSearchChange }) {
               </button>
             )}
             <Link to="/" className="flex items-center gap-2 group min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-700 to-emerald-500 flex items-center justify-center text-white shadow-xs shrink-0">
-                <span className="text-base font-black tracking-tight">H</span>
-              </div>
-              <div className="flex items-center gap-1 min-w-0">
-                <span className="text-base font-extrabold tracking-tight text-slate-900 truncate">
-                  HARINI<span className="text-emerald-600 font-black">WHOLESALE</span>
-                </span>
-                <span className="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-wider shrink-0">
-                  B2B
-                </span>
-              </div>
+              <img
+                src="/images/app_logo.jpg"
+                alt="HMART"
+                className="w-8 h-8 rounded-lg object-contain bg-white border border-slate-200/80 p-0.5 shadow-2xs shrink-0"
+              />
+              <BrandTitle size="sm" />
             </Link>
           </div>
         </div>
@@ -245,7 +240,7 @@ export default function Header({ searchQuery, onSearchChange }) {
               to="/account"
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold max-w-[65%] truncate transition-colors ${
                 location.pathname === '/account'
-                  ? 'bg-blue-600 text-white shadow-xs'
+                  ? 'bg-emerald-600 text-white shadow-xs'
                   : 'bg-slate-100/90 hover:bg-emerald-50 text-slate-800'
               }`}
               title={currentUser.name}
@@ -272,12 +267,12 @@ export default function Header({ searchQuery, onSearchChange }) {
           {/* Cart Button */}
           <button
             onClick={() => setIsCartOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full font-bold text-xs shadow-xs active:scale-95 transition-all shrink-0 cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1 bg-orange-500 hover:bg-orange-600 text-white rounded-full font-bold text-xs shadow-xs active:scale-95 transition-all shrink-0 cursor-pointer"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
             <span>{totalItemsCount > 0 ? `₹${Math.round(subtotal).toLocaleString('en-IN')}` : 'Cart'}</span>
             {totalItemsCount > 0 && (
-              <span className="bg-white text-emerald-800 text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center ml-0.5">
+              <span className="bg-white text-orange-600 text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center ml-0.5">
                 {totalItemsCount}
               </span>
             )}
@@ -290,23 +285,13 @@ export default function Header({ searchQuery, onSearchChange }) {
         <div className="flex items-center justify-between gap-4">
           
           {/* Logo & Brand */}
-          <Link to="/" className="flex items-center gap-2 shrink-0 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-700 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-emerald-700/20 group-hover:scale-105 transition-transform">
-              <span className="text-xl font-black tracking-tight">H</span>
-            </div>
-            <div>
-              <div className="flex items-center gap-1">
-                <span className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 group-hover:text-emerald-700 transition-colors">
-                  HARINI<span className="text-emerald-600 font-black">WHOLESALE</span>
-                </span>
-                <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-wider">
-                  B2B
-                </span>
-              </div>
-              <p className="text-[10px] text-slate-500 leading-none">
-                Direct Farm & Mill Bulk Supply
-              </p>
-            </div>
+          <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
+            <img
+              src="/images/app_logo.jpg"
+              alt="HMART"
+              className="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200/80 p-0.5 shadow-xs group-hover:scale-105 transition-transform"
+            />
+            <BrandTitle size="md" />
           </Link>
 
           {/* Search Bar (Centered & Proportional) */}
@@ -350,7 +335,7 @@ export default function Header({ searchQuery, onSearchChange }) {
                 to="/account"
                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-colors text-xs font-semibold ${
                   location.pathname === '/account'
-                    ? 'bg-blue-600 text-white shadow-xs'
+                    ? 'bg-emerald-600 text-white shadow-xs'
                     : 'text-slate-700 hover:bg-slate-100 hover:text-emerald-700'
                 }`}
                 title={currentUser.name}
@@ -379,14 +364,14 @@ export default function Header({ searchQuery, onSearchChange }) {
             {/* Desktop Cart Button */}
             <button
               onClick={() => setIsCartOpen(true)}
-              className="relative flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/20 active:scale-95 transition-all cursor-pointer"
+              className="relative flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-full font-bold text-xs sm:text-sm shadow-md shadow-orange-500/20 active:scale-95 transition-all cursor-pointer"
             >
               <ShoppingBag className="w-4 h-4" />
               <span className="hidden md:inline">
                 {totalItemsCount > 0 ? `₹${Math.round(subtotal).toLocaleString('en-IN')}` : 'Cart'}
               </span>
               {totalItemsCount > 0 && (
-                <span className="bg-white text-emerald-800 text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center">
+                <span className="bg-white text-orange-600 text-[11px] font-black w-5 h-5 rounded-full flex items-center justify-center">
                   {totalItemsCount}
                 </span>
               )}
@@ -405,8 +390,8 @@ export default function Header({ searchQuery, onSearchChange }) {
               className={({ isActive }) =>
                 `px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all ${
                   isActive
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-white hover:text-blue-700'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-white hover:text-emerald-700'
                 }`
               }
             >
@@ -419,8 +404,8 @@ export default function Header({ searchQuery, onSearchChange }) {
               className={({ isActive }) =>
                 `px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all ${
                   isActive || location.pathname.startsWith('/category')
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-white hover:text-blue-700'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-white hover:text-emerald-700'
                 }`
               }
             >
@@ -433,8 +418,8 @@ export default function Header({ searchQuery, onSearchChange }) {
               className={({ isActive }) =>
                 `px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all ${
                   isActive
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-white hover:text-blue-700'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-white hover:text-emerald-700'
                 }`
               }
             >
@@ -448,8 +433,8 @@ export default function Header({ searchQuery, onSearchChange }) {
                 className={({ isActive }) =>
                   `px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all ${
                     isActive
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:bg-white hover:text-blue-700'
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-white hover:text-emerald-700'
                   }`
                 }
               >
@@ -463,8 +448,8 @@ export default function Header({ searchQuery, onSearchChange }) {
               className={({ isActive }) =>
                 `px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all ${
                   isActive
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-white hover:text-blue-700'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-white hover:text-emerald-700'
                 }`
               }
             >
@@ -475,9 +460,9 @@ export default function Header({ searchQuery, onSearchChange }) {
         </nav>
       )}
 
-      {/* ================= MOBILE SIDE NAVIGATION DRAWER (< sm only) ================= */}
-      {currentUser && isMobileMenuOpen && (
-        <div className="sm:hidden fixed inset-0 z-50 flex">
+      {/* ================= MOBILE SIDE NAVIGATION DRAWER (< sm only, portaled above CartDrawer) ================= */}
+      {currentUser && isMobileMenuOpen && createPortal(
+        <div className="sm:hidden fixed inset-0 z-[60] flex">
           {/* Backdrop */}
           <div
             className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
@@ -490,15 +475,18 @@ export default function Header({ searchQuery, onSearchChange }) {
             <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between">
               <Link
                 to="/"
-                onClick={() => setIsMobileMenuOpen(false)}
+                onClick={() => {
+                  setIsCartOpen(false);
+                  setIsMobileMenuOpen(false);
+                }}
                 className="flex items-center gap-2"
               >
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-700 to-emerald-500 flex items-center justify-center text-white shadow-xs">
-                  <span className="text-base font-black tracking-tight">H</span>
-                </div>
-                <span className="text-sm font-extrabold tracking-tight text-slate-900">
-                  HARINI<span className="text-emerald-600 font-black">WHOLESALE</span>
-                </span>
+                <img
+                  src="/images/app_logo.jpg"
+                  alt="HMART"
+                  className="w-8 h-8 rounded-lg object-contain bg-white border border-slate-200/80 p-0.5 shadow-2xs"
+                />
+                <BrandTitle size="sm" />
               </Link>
 
               <button
@@ -529,12 +517,15 @@ export default function Header({ searchQuery, onSearchChange }) {
               <NavLink
                 to="/"
                 end
-                onClick={() => setIsMobileMenuOpen(false)}
+                onClick={() => {
+                  setIsCartOpen(false);
+                  setIsMobileMenuOpen(false);
+                }}
                 className={({ isActive }) =>
                   `w-full px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-3 transition-all ${
-                    isActive
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'text-slate-700 hover:bg-slate-100 hover:text-blue-700'
+                    isActive && !isCartOpen
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'text-slate-700 hover:bg-slate-100 hover:text-emerald-700'
                   }`
                 }
               >
@@ -544,12 +535,15 @@ export default function Header({ searchQuery, onSearchChange }) {
 
               <NavLink
                 to="/category"
-                onClick={() => setIsMobileMenuOpen(false)}
+                onClick={() => {
+                  setIsCartOpen(false);
+                  setIsMobileMenuOpen(false);
+                }}
                 className={({ isActive }) =>
                   `w-full px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-3 transition-all ${
-                    isActive || location.pathname.startsWith('/category')
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'text-slate-700 hover:bg-slate-100 hover:text-blue-700'
+                    (isActive || location.pathname.startsWith('/category')) && !isCartOpen
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'text-slate-700 hover:bg-slate-100 hover:text-emerald-700'
                   }`
                 }
               >
@@ -557,14 +551,44 @@ export default function Header({ searchQuery, onSearchChange }) {
                 <span>Catalog</span>
               </NavLink>
 
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setIsCartOpen(true);
+                }}
+                className={`w-full px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center justify-between gap-3 transition-all cursor-pointer ${
+                  isCartOpen
+                    ? 'bg-orange-500 text-white shadow-xs'
+                    : 'text-slate-700 hover:bg-slate-100 hover:text-emerald-700'
+                }`}
+              >
+                <span className="flex items-center gap-3">
+                  <ShoppingBag className="w-4 h-4 shrink-0" />
+                  <span>Cart</span>
+                </span>
+                {totalItemsCount > 0 && (
+                  <span className={`text-[11px] font-black px-2 py-0.5 rounded-full ${
+                    isCartOpen
+                      ? 'bg-white text-orange-600'
+                      : 'bg-orange-500 text-white'
+                  }`}>
+                    {totalItemsCount}
+                  </span>
+                )}
+              </button>
+
               <NavLink
                 to="/orders"
-                onClick={() => setIsMobileMenuOpen(false)}
+                onClick={() => {
+                  setIsCartOpen(false);
+                  setIsMobileMenuOpen(false);
+                }}
                 className={({ isActive }) =>
                   `w-full px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-3 transition-all ${
-                    isActive
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'text-slate-700 hover:bg-slate-100 hover:text-blue-700'
+                    isActive && !isCartOpen
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'text-slate-700 hover:bg-slate-100 hover:text-emerald-700'
                   }`
                 }
               >
@@ -575,12 +599,15 @@ export default function Header({ searchQuery, onSearchChange }) {
               {!isSupplier && (
                 <NavLink
                   to="/credit"
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  onClick={() => {
+                    setIsCartOpen(false);
+                    setIsMobileMenuOpen(false);
+                  }}
                   className={({ isActive }) =>
                     `w-full px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-3 transition-all ${
-                      isActive
-                        ? 'bg-blue-600 text-white shadow-xs'
-                        : 'text-slate-700 hover:bg-slate-100 hover:text-blue-700'
+                      isActive && !isCartOpen
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'text-slate-700 hover:bg-slate-100 hover:text-emerald-700'
                     }`
                   }
                 >
@@ -591,12 +618,15 @@ export default function Header({ searchQuery, onSearchChange }) {
 
               <NavLink
                 to="/addresses"
-                onClick={() => setIsMobileMenuOpen(false)}
+                onClick={() => {
+                  setIsCartOpen(false);
+                  setIsMobileMenuOpen(false);
+                }}
                 className={({ isActive }) =>
                   `w-full px-3.5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-3 transition-all ${
-                    isActive
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'text-slate-700 hover:bg-slate-100 hover:text-blue-700'
+                    isActive && !isCartOpen
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'text-slate-700 hover:bg-slate-100 hover:text-emerald-700'
                   }`
                 }
               >
@@ -604,8 +634,26 @@ export default function Header({ searchQuery, onSearchChange }) {
                 <span>Addresses</span>
               </NavLink>
             </nav>
+
+            {/* Mobile-only Sign Out Footer */}
+            <div className="p-3 pb-[72px] border-t border-slate-100 bg-white">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsCartOpen(false);
+                  setIsMobileMenuOpen(false);
+                  logout();
+                  navigate('/login');
+                }}
+                className="w-full py-2.5 px-4 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-xs active:scale-95 transition-all cursor-pointer"
+              >
+                <LogOut className="w-4 h-4 shrink-0" />
+                <span>Sign Out</span>
+              </button>
+            </div>
           </aside>
-        </div>
+        </div>,
+        document.body
       )}
     </header>
   );

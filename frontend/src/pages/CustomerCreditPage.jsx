@@ -61,7 +61,7 @@ export default function CustomerCreditPage() {
             </div>
             <div className="flex items-center gap-2 pt-1 text-emerald-800 font-semibold">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Verified Primary Procurement Partner of Harini Foods</span>
+              <span>Verified Primary Procurement Partner of HMART</span>
             </div>
           </div>
         </div>
@@ -99,7 +99,7 @@ export default function CustomerCreditPage() {
               </h1>
               <p className="text-xs text-slate-500">
                 {hasCreditLine
-                  ? `${creditDays} Days Net payment terms powered by Harini Foods`
+                  ? `${creditDays} Days Net payment terms powered by HMART`
                   : 'Cash / COD terms — contact admin to enable wholesale credit'}
               </p>
             </div>

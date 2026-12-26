@@ -37,6 +37,7 @@ export default function DealSection({ category, products, onOpenTiers }) {
             product={product}
             layout="grid"
             onOpenTiers={onOpenTiers}
+            onCardClick={() => navigate(`/category/${category.id}?productId=${product.id}`)}
           />
         ))}
       </div>

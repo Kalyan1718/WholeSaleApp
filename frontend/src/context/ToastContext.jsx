@@ -32,10 +32,10 @@ export function ToastProvider({ children }) {
           {toasts.map((toast) => {
             const colorClass =
               toast.type === 'success'
-                ? 'bg-green-600 border-green-500/50 shadow-green-900/20'
+                ? 'bg-primary-700 border-primary-500/50 shadow-primary-900/20'
                 : toast.type === 'error'
-                ? 'bg-red-600 border-red-500/50 shadow-red-900/20'
-                : 'bg-emerald-700 border-emerald-500/50 shadow-emerald-900/20';
+                ? 'bg-orange-500 border-orange-400/50 shadow-orange-900/20'
+                : 'bg-primary-700 border-primary-500/50 shadow-primary-900/20';
             return (
               <div
                 key={toast.id}

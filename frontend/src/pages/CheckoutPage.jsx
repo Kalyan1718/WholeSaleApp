@@ -24,7 +24,7 @@ export default function CheckoutPage() {
   } = useCart();
   const { currentUser } = useAuth();
 
-  const [selectedAddressId, setSelectedAddressId] = useState(1);
+  const [selectedAddressId, setSelectedAddressId] = useState(null);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('credit');
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState(null);
@@ -36,7 +36,7 @@ export default function CheckoutPage() {
         <h2 className="text-lg font-bold text-slate-800">Your Cart is Empty</h2>
         <p className="text-xs text-slate-500 mt-1">Please add wholesale products to checkout.</p>
         <button
-          onClick={() => navigate('/category')}
+          onClick={() => navigate('/')}
           className="mt-4 px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold cursor-pointer hover:bg-emerald-700 transition-colors"
         >
           Browse Catalog
@@ -46,6 +46,11 @@ export default function CheckoutPage() {
   }
 
   const handlePlaceOrder = async () => {
+    if (!selectedAddressId) {
+      setOrderError('Please add and select a delivery address before placing your order.');
+      return;
+    }
+
     setIsPlacingOrder(true);
     setOrderError('');
 
@@ -122,7 +127,11 @@ export default function CheckoutPage() {
           {/* Step 1: Delivery Address */}
           <AddressSelector
             selectedAddressId={selectedAddressId}
-            onSelectAddress={setSelectedAddressId}
+            onSelectAddress={(addrId) => {
+              setSelectedAddressId(addrId);
+              if (addrId) setOrderError('');
+            }}
+            hasError={!selectedAddressId && Boolean(orderError)}
           />
 
           {/* Step 2: Payment Method */}
@@ -185,11 +194,18 @@ export default function CheckoutPage() {
               </span>
             </div>
 
+            {!selectedAddressId && (
+              <div className="mb-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold flex items-center gap-1.5">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0 text-amber-600" />
+                <span>Please select or add a delivery address to place your order.</span>
+              </div>
+            )}
+
             {/* Place Order CTA */}
             <button
               onClick={handlePlaceOrder}
-              disabled={isPlacingOrder}
-              className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-sm shadow-md shadow-emerald-700/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              disabled={isPlacingOrder || !selectedAddressId}
+              className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-sm shadow-md shadow-emerald-700/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>{isPlacingOrder ? 'Processing Invoice...' : 'Place Order'}</span>

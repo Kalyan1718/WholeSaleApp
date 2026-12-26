@@ -19,7 +19,7 @@
 /* @import "./themes/theme-forest.css"; */
 
 /* [THEME 4] Enterprise B2B Royal Blue (#2563eb) - Modern Corporate Logistics */
-@import "./themes/theme-blue.css";
+/* @import "./themes/theme-blue.css"; */
 
 /* [THEME 5] Vibrant Ocean Blue (#0284c7) - Coastal Maritime Azure */
 /* @import "./themes/theme-ocean.css"; */
@@ -32,6 +32,9 @@
 
 /* [THEME 8] Crimson & FMCG Ruby (#e11d48) - High-Energy FMCG Wholesale */
 /* @import "./themes/theme-crimson.css"; */
+
+/* [THEME 9] HMART Brand Navy Blue & Orange (#0d3b75 / #f2650c) - ACTIVE DEFAULT */
+@import "./themes/theme-hmart.css";
 
 @layer base {
   *, ::before, ::after {

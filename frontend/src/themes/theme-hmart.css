@@ -1,0 +1,113 @@
+/* ==========================================================================
+   THEME 9: HMART BRAND NAVY BLUE & ORANGE (#0a2d5c / #f2650c)
+   Aesthetic: Matches HMART app_logo.jpg — deep navy blue with vibrant orange
+   ========================================================================== */
+
+@theme {
+  /* Primary Brand Navy Blue (matches HMART logo) */
+  --color-primary-50: #eef4fb;
+  --color-primary-100: #d8e6f6;
+  --color-primary-200: #b5d0ee;
+  --color-primary-300: #84b2e3;
+  --color-primary-400: #4d8fd4;
+  --color-primary-500: #1e5fa8;
+  --color-primary-600: #0d3b75;
+  --color-primary-700: #0a2d5c;
+  --color-primary-800: #082348;
+  --color-primary-900: #061b38;
+  --color-primary-950: #031024;
+
+  /* Secondary Brand Vibrant Orange (matches HMART logo swoosh & H) */
+  --color-accent-50: #fff6ed;
+  --color-accent-100: #ffead5;
+  --color-accent-200: #fdd2aa;
+  --color-accent-300: #fbb174;
+  --color-accent-400: #f8863c;
+  --color-accent-500: #f2650c;
+  --color-accent-600: #dc5306;
+  --color-accent-700: #b63e08;
+  --color-accent-800: #91310f;
+  --color-accent-900: #752a10;
+  --color-accent-950: #3f1205;
+
+  --color-orange-50: #fff6ed;
+  --color-orange-100: #ffead5;
+  --color-orange-200: #fdd2aa;
+  --color-orange-300: #fbb174;
+  --color-orange-400: #f8863c;
+  --color-orange-500: #f2650c;
+  --color-orange-600: #dc5306;
+  --color-orange-700: #b63e08;
+  --color-orange-800: #91310f;
+  --color-orange-900: #752a10;
+  --color-orange-950: #3f1205;
+
+  --color-primary: #0d3b75;
+  --color-primary-hover: #0a2d5c;
+
+  /* Aliasing emerald palette so all components adopt HMART Navy Blue */
+  --color-emerald-50: #eef4fb;
+  --color-emerald-100: #d8e6f6;
+  --color-emerald-200: #b5d0ee;
+  --color-emerald-300: #84b2e3;
+  --color-emerald-400: #4d8fd4;
+  --color-emerald-500: #1e5fa8;
+  --color-emerald-600: #0d3b75;
+  --color-emerald-700: #0a2d5c;
+  --color-emerald-800: #082348;
+  --color-emerald-900: #061b38;
+  --color-emerald-950: #031024;
+
+  /* Tint neutral slate text & borders into HMART Navy Blue */
+  --color-slate-50: #f6f9fd;
+  --color-slate-100: #eaf1f9;
+  --color-slate-200: #d5e2f2;
+  --color-slate-300: #b3c8e2;
+  --color-slate-400: #7c97ba;
+  --color-slate-500: #4c6c94;
+  --color-slate-600: #234d82;
+  --color-slate-700: #0f3a70;
+  --color-slate-800: #0a2d5c;
+  --color-slate-900: #061e40;
+}
+
+@layer base {
+  :root {
+    --primary: #dc5306;
+    --primary-dark: #082348;
+    --primary-light: #f2650c;
+    --primary-bg: #eef4fb;
+    --accent: #f2650c;
+    --accent-dark: #dc5306;
+    --accent-light: #ffead5;
+  }
+
+  body {
+    color: #0a2d5c;
+  }
+}
+
+/* HMART Theme: All primary buttons & button-styled links use vibrant brand orange */
+button.bg-emerald-600:not(.variant-badge-btn),
+button.bg-emerald-700:not(.variant-badge-btn),
+button.bg-blue-600:not(.variant-badge-btn),
+button.bg-blue-700:not(.variant-badge-btn),
+a.bg-emerald-600,
+a.bg-emerald-700,
+a.bg-blue-600,
+a.bg-blue-700 {
+  background-color: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+
+button.bg-emerald-600:not(.variant-badge-btn):hover:not(:disabled),
+button.bg-emerald-700:not(.variant-badge-btn):hover:not(:disabled),
+button.bg-blue-600:not(.variant-badge-btn):hover:not(:disabled),
+button.bg-blue-700:not(.variant-badge-btn):hover:not(:disabled),
+a.bg-emerald-600:hover,
+a.bg-emerald-700:hover,
+a.bg-blue-600:hover,
+a.bg-blue-700:hover {
+  background-color: var(--accent-dark) !important;
+  border-color: var(--accent-dark) !important;
+}

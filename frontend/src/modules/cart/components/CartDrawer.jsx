@@ -1,8 +1,9 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, ShoppingBag, ArrowRight, Truck, Sparkles, ShieldCheck } from 'lucide-react';
+import { X, ShoppingBag, ArrowRight, ArrowLeft, Truck, Sparkles, ShieldCheck, Menu } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import CartItem from './CartItem';
+import BrandTitle from '../../../components/common/BrandTitle';
 
 export default function CartDrawer() {
   const { 
@@ -43,10 +44,58 @@ export default function CartDrawer() {
       {/* Drawer content */}
       <div className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col z-10 animate-slideLeft">
         
-        {/* Drawer Header */}
-        <div className="p-4 bg-emerald-800 text-white flex items-center justify-between shrink-0">
+        {/* Top Brand Bar with Menu Icon, HMART Logo & Title */}
+        <div className="px-3 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                window.dispatchEvent(new Event('hmart:open-mobile-menu'));
+              }}
+              aria-label="Open navigation menu"
+              className="sm:hidden p-2 -ml-1 rounded-xl text-slate-700 hover:bg-slate-100 hover:text-emerald-700 active:scale-95 transition-all cursor-pointer shrink-0"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsCartOpen(false);
+                navigate('/');
+              }}
+              className="flex items-center gap-2 cursor-pointer min-w-0"
+            >
+              <img
+                src="/images/app_logo.jpg"
+                alt="HMART"
+                className="w-8 h-8 rounded-lg object-contain bg-white border border-slate-200/80 p-0.5 shadow-2xs shrink-0"
+              />
+              <BrandTitle size="sm" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsCartOpen(false)}
+            aria-label="Close cart"
+            className="p-1.5 rounded-full text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Drawer Header with Back Button before Cart Symbol */}
+        <div className="px-3 py-3 bg-emerald-800 text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="w-5 h-5 text-emerald-300" />
+            <button
+              type="button"
+              onClick={() => setIsCartOpen(false)}
+              aria-label="Back from cart"
+              className="p-1.5 rounded-full text-emerald-100 hover:text-white hover:bg-white/15 transition-colors cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <ShoppingBag className="w-5 h-5 text-orange-400 shrink-0" />
             <div>
               <h2 className="text-sm font-black tracking-tight">Wholesale Cart</h2>
               <p className="text-[11px] text-emerald-200">
@@ -54,13 +103,6 @@ export default function CartDrawer() {
               </p>
             </div>
           </div>
-
-          <button
-            onClick={() => setIsCartOpen(false)}
-            className="p-1 rounded-full text-emerald-200 hover:text-white hover:bg-emerald-700/50 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
         </div>
 
         {/* Free Wholesale Freight Progress Bar */}
@@ -107,7 +149,7 @@ export default function CartDrawer() {
               <button
                 onClick={() => {
                   setIsCartOpen(false);
-                  navigate('/category/14');
+                  navigate('/');
                 }}
                 className="mt-4 px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold shadow-md hover:bg-emerald-700 transition-colors cursor-pointer"
               >

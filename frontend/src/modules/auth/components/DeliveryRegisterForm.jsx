@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Truck, User, Phone, Mail, Lock, MapPin, Car, AlertCircle, ArrowRight } from 'lucide-react';
+import { User, Phone, Mail, Lock, MapPin, Car, AlertCircle, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../../../services/api';
+import BrandTitle from '../../../components/common/BrandTitle';
 
 export default function DeliveryRegisterForm() {
   const [form, setForm] = useState({
@@ -43,15 +44,17 @@ export default function DeliveryRegisterForm() {
   return (
     <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xl max-w-lg w-full mx-auto">
       <div className="text-center mb-6">
-        <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center text-white mx-auto mb-3 shadow-md shadow-blue-600/20">
-          <Truck className="w-6 h-6" />
+        <img
+          src="/images/app_logo.jpg"
+          alt="HMART"
+          className="w-20 h-20 rounded-2xl object-contain bg-white border border-slate-200/80 p-1 mx-auto mb-2.5 shadow-xs"
+        />
+        <div>
+          <BrandTitle size="lg" />
         </div>
-        <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+        <h2 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight mt-1">
           Delivery Partner Sign Up
         </h2>
-        <p className="text-xs text-slate-500 mt-1">
-          Register to receive and deliver wholesale dispatch orders
-        </p>
       </div>
 
       {error && (
@@ -185,7 +188,7 @@ export default function DeliveryRegisterForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-3 mt-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-bold transition-all flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 cursor-pointer"
+          className="w-full py-3 mt-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-bold transition-all flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 cursor-pointer"
         >
           <span>{loading ? 'Creating Account...' : 'Register as Delivery Partner'}</span>
           {!loading && <ArrowRight className="w-4 h-4" />}
@@ -195,7 +198,7 @@ export default function DeliveryRegisterForm() {
       <div className="mt-5 pt-4 border-t border-slate-100 text-center">
         <p className="text-xs text-slate-600">
           Already registered?{' '}
-          <Link to="/delivery/login" className="font-bold text-blue-600 hover:underline">
+          <Link to="/delivery/login" className="font-bold text-emerald-700 hover:underline">
             Sign in here
           </Link>
         </p>

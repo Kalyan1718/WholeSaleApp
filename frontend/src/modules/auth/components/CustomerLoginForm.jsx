@@ -3,6 +3,7 @@ import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { Phone, ArrowRight, ShieldCheck, ShoppingCart, Factory, UserCheck, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../../../services/api';
+import BrandTitle from '../../../components/common/BrandTitle';
 
 export default function CustomerLoginForm() {
   const location = useLocation();
@@ -51,15 +52,14 @@ export default function CustomerLoginForm() {
     <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xl max-w-md w-full mx-auto animate-fadeIn">
       {/* Brand Header */}
       <div className="text-center mb-6">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-700 to-emerald-500 flex items-center justify-center text-white mx-auto mb-3 shadow-md shadow-emerald-700/20">
-          <span className="text-2xl font-black">H</span>
-        </div>
-        <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-          Harini Wholesale B2B
+        <img
+          src="/images/app_logo.jpg"
+          alt="HMART"
+          className="w-20 h-20 rounded-2xl object-contain bg-white border border-slate-200/80 p-1 mx-auto mb-3 shadow-xs"
+        />
+        <h2 className="mt-0.5">
+          <BrandTitle size="lg" />
         </h2>
-        <p className="text-xs text-slate-500 mt-1">
-          Direct Farm & Mill Bulk Supply Marketplace
-        </p>
       </div>
 
       {/* Role Selection Tabs: Buyer or Seller */}

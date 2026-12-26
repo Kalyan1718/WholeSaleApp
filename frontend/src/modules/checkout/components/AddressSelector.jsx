@@ -6,7 +6,7 @@ import {
   getCustomerAddressStorageKey
 } from '../../../pages/CustomerAddressesPage';
 
-export default function AddressSelector({ selectedAddressId, onSelectAddress }) {
+export default function AddressSelector({ selectedAddressId, onSelectAddress, hasError = false }) {
   const { currentUser } = useAuth();
 
   const [addresses, setAddresses] = useState(() => resolveCustomerAddresses(currentUser));
@@ -18,7 +18,9 @@ export default function AddressSelector({ selectedAddressId, onSelectAddress }) 
   useEffect(() => {
     const resolved = resolveCustomerAddresses(currentUser);
     setAddresses(resolved);
-    if (resolved.length > 0 && !resolved.some((a) => a.id === selectedAddressId)) {
+    if (resolved.length === 0) {
+      if (onSelectAddress) onSelectAddress(null);
+    } else if (!resolved.some((a) => a.id === selectedAddressId)) {
       const def = resolved.find((a) => a.isDefault) || resolved[0];
       if (def && onSelectAddress) onSelectAddress(def.id);
     }
@@ -26,17 +28,17 @@ export default function AddressSelector({ selectedAddressId, onSelectAddress }) 
 
   const handleAddNew = (e) => {
     e.preventDefault();
-    if (!newAddress) return;
+    if (!newAddress.trim()) return;
     const newEntry = {
       id: Date.now(),
-      label: newLabel || 'Branch Warehouse',
+      label: newLabel.trim() || 'Branch Warehouse',
       name: currentUser?.name || 'Wholesale Client',
       contactPerson: currentUser?.contactPerson || currentUser?.name || 'Store Manager',
       phone: currentUser?.mobile || '',
-      addressLine: newAddress,
+      addressLine: newAddress.trim(),
       city: currentUser?.city || 'Visakhapatnam',
       state: currentUser?.state || 'Andhra Pradesh',
-      pincode: newPin || '530001',
+      pincode: newPin.trim() || '530001',
       isDefault: addresses.length === 0
     };
     const nextList = [...addresses, newEntry];
@@ -54,18 +56,21 @@ export default function AddressSelector({ selectedAddressId, onSelectAddress }) 
   };
 
   return (
-    <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs">
+    <div className={`bg-white rounded-2xl p-4 sm:p-5 border shadow-xs transition-colors ${
+      hasError ? 'border-red-400 ring-1 ring-red-300' : 'border-slate-200/80'
+    }`}>
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">
             1
           </div>
           <h3 className="text-sm sm:text-base font-bold text-slate-900">
-            Delivery & Unloading Location
+            Delivery & Unloading Location <span className="text-red-500">*</span>
           </h3>
         </div>
 
         <button
+          type="button"
           onClick={() => setShowAddForm(!showAddForm)}
           className="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 cursor-pointer"
         >
@@ -76,8 +81,11 @@ export default function AddressSelector({ selectedAddressId, onSelectAddress }) 
 
       {/* Address Cards */}
       {addresses.length === 0 ? (
-        <div className="p-4 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-center text-xs text-slate-500">
-          No delivery address registered yet. Click &quot;Add Location&quot; to specify your unloading yard.
+        <div className="p-4 bg-amber-50/70 rounded-xl border border-dashed border-amber-300 text-center text-xs text-amber-900">
+          <p className="font-bold">Delivery address is required to place an order.</p>
+          <p className="text-[11px] text-amber-700 mt-1">
+            Click &quot;Add Location&quot; above to add your unloading yard or store address.
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

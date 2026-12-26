@@ -95,7 +95,7 @@ export default function B2BRegistrationForm() {
         </h2>
         <p className="text-xs text-slate-500 mt-1">
           {role === 'CUSTOMER'
-            ? 'Register in Harini Foods system to access direct wholesale pricing & bulk ordering'
+            ? 'Register in HMART to access direct wholesale pricing & bulk ordering'
             : 'Register your mill or facility to supply wholesale commodities & receive orders'}
         </p>
       </div>

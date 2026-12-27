@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../../services/api';
 import { Package, Truck, CheckCircle2, Clock } from 'lucide-react';
+import Pagination from '../../../components/common/Pagination';
 
 export default function AdminOrdersTable({
   orders: propOrders,
@@ -11,6 +12,8 @@ export default function AdminOrdersTable({
   const [internalOrders, setInternalOrders] = useState([]);
   const [filterStatus, setFilterStatus] = useState('All');
   const [internalLoading, setInternalLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const usesExternalData = propOrders !== undefined;
 
@@ -68,6 +71,10 @@ export default function AdminOrdersTable({
     ? orders
     : orders.filter(o => (o.status || '').toLowerCase() === filterStatus.toLowerCase());
 
+  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedOrders = filteredOrders.slice((safePage - 1) * pageSize, safePage * pageSize);
+
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs flex flex-col overflow-hidden max-h-[calc(100dvh-84px)]">
       <div className="p-4 sm:p-5 pb-3 border-b border-slate-100 shrink-0 bg-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -88,7 +95,10 @@ export default function AdminOrdersTable({
           <select
             id="admin-order-status-filter"
             value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
+            onChange={(e) => {
+              setFilterStatus(e.target.value);
+              setCurrentPage(1);
+            }}
             className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-bold text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 cursor-pointer"
           >
             {['All', 'Pending', 'Processing', 'Confirmed', 'Accepted', 'In Transit', 'Out for Delivery', 'Delivered'].map((status) => (
@@ -125,7 +135,7 @@ export default function AdminOrdersTable({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filteredOrders.map((o) => (
+              {paginatedOrders.map((o) => (
                 <tr key={o.id} className="hover:bg-slate-50/80 transition-colors">
                   <td className="py-3 px-3">
                     <div className="font-mono font-bold text-slate-900">{o.id}</div>
@@ -208,6 +218,19 @@ export default function AdminOrdersTable({
             </tbody>
           </table>
         </div>
+      )}
+
+      {!loading && filteredOrders.length > 0 && (
+        <Pagination
+          totalItems={filteredOrders.length}
+          currentPage={safePage}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+        />
       )}
     </div>
   );

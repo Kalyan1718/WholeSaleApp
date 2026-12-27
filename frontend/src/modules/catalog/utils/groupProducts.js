@@ -45,15 +45,23 @@ function normalizeVariant(v, sourceProduct) {
   const variantName =
     v?.variantName ||
     (v?.packSize ? `${v.packSize} ${unitSymbol}`.trim() : sourceProduct.packSize || sourceProduct.unit || '1 Unit');
+  const availableQty =
+    v?.availableQty != null
+      ? Number(v.availableQty)
+      : sourceProduct?.availableQty != null
+        ? Number(sourceProduct.availableQty)
+        : null;
 
   return {
     ...v,
     id: v?.id ?? sourceProduct.variantId ?? sourceProduct.id,
+    sku: v?.sku || sourceProduct.sku || null,
     variantName,
     unitName,
     unitSymbol,
     basePrice,
     mrp,
+    availableQty,
     tiers: Array.isArray(v?.tiers) ? v.tiers : (sourceProduct.tiers || []),
     sourceProductId: sourceProduct.id,
   };
@@ -84,6 +92,7 @@ export function groupProductVariants(products = []) {
                 mrp: product.mrp,
                 unitName: product.unitName,
                 unitSymbol: product.unit,
+                availableQty: product.availableQty,
                 tiers: product.tiers || [],
               },
               product
@@ -145,11 +154,13 @@ export function groupProductVariants(products = []) {
     return {
       ...group.primary,
       name: isMerged ? group.baseName : group.primary.name,
+      sku: firstVar?.sku || group.primary.sku,
       price: basePrice,
       mrp: mrpPrice,
       unit: firstVar?.variantName || group.primary.unit,
       unitName: firstVar?.unitName || group.primary.unitName,
       variantId: firstVar?.id || group.primary.variantId,
+      availableQty: firstVar?.availableQty ?? group.primary.availableQty ?? null,
       variants: sortedVariants,
       tiers: firstTiers,
       highlightTier,

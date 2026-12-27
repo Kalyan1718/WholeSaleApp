@@ -29,6 +29,7 @@ public class ProductVariantDto {
     private BigDecimal basePrice;
     private BigDecimal pricePerUnit;
     private String pricePerUnitLabel;
+    private BigDecimal availableQty;
     @Builder.Default
     private List<PriceTierDto> tiers = new ArrayList<>();
 }

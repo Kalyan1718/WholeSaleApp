@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Truck, Factory, ShoppingBag, Plus, Phone, MapPin, Car, X } from 'lucide-react';
 import { api } from '../../../services/api';
+import Pagination from '../../../components/common/Pagination';
 
 export default function AdminPartnersManager({
   deliveryPartners = [],
@@ -12,6 +13,8 @@ export default function AdminPartnersManager({
   const [modalType, setModalType] = useState(null); // 'delivery' | 'supplier' | 'customer' | null
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   // Shared / dynamic form state
   const [form, setForm] = useState({
@@ -92,6 +95,12 @@ export default function AdminPartnersManager({
     }
   };
 
+  const activeList = subTab === 'delivery' ? deliveryPartners : suppliers;
+  const totalPages = Math.max(1, Math.ceil(activeList.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedDeliveryPartners = deliveryPartners.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const paginatedSuppliers = suppliers.slice((safePage - 1) * pageSize, safePage * pageSize);
+
   return (
     <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col overflow-hidden gap-4 max-h-[calc(100dvh-84px)]">
       {/* Header + Add Buttons */}
@@ -140,7 +149,10 @@ export default function AdminPartnersManager({
       <div className="flex gap-2 text-xs border-b border-slate-100 pb-3">
         <button
           type="button"
-          onClick={() => setSubTab('delivery')}
+          onClick={() => {
+            setSubTab('delivery');
+            setCurrentPage(1);
+          }}
           className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 cursor-pointer ${
             subTab === 'delivery'
               ? 'bg-blue-600 text-white'
@@ -152,7 +164,10 @@ export default function AdminPartnersManager({
         </button>
         <button
           type="button"
-          onClick={() => setSubTab('suppliers')}
+          onClick={() => {
+            setSubTab('suppliers');
+            setCurrentPage(1);
+          }}
           className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 cursor-pointer ${
             subTab === 'suppliers'
               ? 'bg-emerald-600 text-white'
@@ -188,7 +203,7 @@ export default function AdminPartnersManager({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {deliveryPartners.map((dp) => (
+                {paginatedDeliveryPartners.map((dp) => (
                   <tr key={dp.id} className="hover:bg-slate-50/80">
                     <td className="py-3 px-3">
                       <div className="font-bold text-slate-900">{dp.name}</div>
@@ -243,7 +258,7 @@ export default function AdminPartnersManager({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {suppliers.map((s) => (
+              {paginatedSuppliers.map((s) => (
                 <tr key={s.id} className="hover:bg-slate-50/80">
                   <td className="py-3 px-3">
                     <div className="font-bold text-slate-900">{s.name}</div>
@@ -265,6 +280,20 @@ export default function AdminPartnersManager({
             </tbody>
           </table>
         </div>
+      )}
+
+      {!loading && activeList.length > 0 && (
+        <Pagination
+          totalItems={activeList.length}
+          currentPage={safePage}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+          className="-mx-4 sm:-mx-5 -mb-4 sm:-mb-5"
+        />
       )}
 
       {/* Add Partner / User Modal */}

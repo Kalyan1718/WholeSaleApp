@@ -245,6 +245,7 @@ export const api = {
         packSize: firstVariant?.packSize ? `${firstVariant.packSize} ${firstVariant.unitSymbol || 'kg'}`.trim() : '1 Unit',
         image: p.primaryImageUrl || 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=500&auto=format&fit=crop&q=80',
         inStock: p.status !== 'INACTIVE',
+        availableQty: firstVariant?.availableQty != null ? Number(firstVariant.availableQty) : null,
         variants: p.variants || [],
         variantId: firstVariant?.id || null,
         tiers,
@@ -294,6 +295,7 @@ export const api = {
       packSize: firstVariant?.packSize ? `${firstVariant.packSize} ${firstVariant.unitSymbol || 'kg'}`.trim() : '1 Unit',
       image: p.primaryImageUrl || 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=500&auto=format&fit=crop&q=80',
       inStock: p.status !== 'INACTIVE',
+      availableQty: firstVariant?.availableQty != null ? Number(firstVariant.availableQty) : null,
       variants: p.variants || [],
       variantId: firstVariant?.id || null,
       tiers

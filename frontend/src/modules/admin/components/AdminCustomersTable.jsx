@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { Users, Search, Building2, Phone, Mail } from 'lucide-react';
+import Pagination from '../../../components/common/Pagination';
 
 export default function AdminCustomersTable({ customers = [], loading = false }) {
   const [search, setSearch] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const filtered = customers.filter((c) => {
     const q = search.trim().toLowerCase();
@@ -15,6 +18,10 @@ export default function AdminCustomersTable({ customers = [], loading = false })
       (c.email || '').toLowerCase().includes(q)
     );
   });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedCustomers = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs flex flex-col overflow-hidden max-h-[calc(100dvh-84px)]">
@@ -33,7 +40,10 @@ export default function AdminCustomersTable({ customers = [], loading = false })
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
             placeholder="Search name, mobile, GST..."
             className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
           />
@@ -64,7 +74,7 @@ export default function AdminCustomersTable({ customers = [], loading = false })
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filtered.map((c) => (
+              {paginatedCustomers.map((c) => (
                 <tr key={c.id} className="hover:bg-slate-50/80 transition-colors">
                   <td className="py-3 px-3">
                     <div className="flex items-center gap-2">
@@ -119,6 +129,19 @@ export default function AdminCustomersTable({ customers = [], loading = false })
             </tbody>
           </table>
         </div>
+      )}
+
+      {!loading && filtered.length > 0 && (
+        <Pagination
+          totalItems={filtered.length}
+          currentPage={safePage}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+        />
       )}
     </div>
   );

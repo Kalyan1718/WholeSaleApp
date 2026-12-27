@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { api } from '../../../services/api';
 import { Plus, Edit2, Check, Sparkles, Package, Upload, Download, AlertCircle, CheckCircle2, X } from 'lucide-react';
+import Pagination from '../../../components/common/Pagination';
 
 export default function ProductPricingManager({
   products: propProducts,
@@ -18,6 +19,8 @@ export default function ProductPricingManager({
   const [editPrice, setEditPrice] = useState('');
   const [editStock, setEditStock] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   // Excel import state
   const fileInputRef = useRef(null);
@@ -31,10 +34,48 @@ export default function ProductPricingManager({
   const [newPrice, setNewPrice] = useState('');
 
   const rawProducts = usesExternalProducts ? (propProducts || []) : localProducts;
-  const productsList = rawProducts.map((p) =>
-    priceOverrides[p.id] != null ? { ...p, price: priceOverrides[p.id] } : p
-  );
+  const variantRows = rawProducts.flatMap((p) => {
+    const variants = Array.isArray(p.variants) && p.variants.length > 0 ? p.variants : [null];
+    return variants.map((v, idx) => {
+      const variantId = v?.id ?? p.variantId ?? p.id;
+      const rowKey = `${p.id}-${variantId ?? idx}`;
+      const basePrice = v?.basePrice != null ? Number(v.basePrice) : Number(p.price || 0);
+      const price = priceOverrides[rowKey] != null ? priceOverrides[rowKey] : basePrice;
+      const unit = v
+        ? (v.variantName || (v.packSize ? `${v.packSize} ${v.unitSymbol || v.unitName || p.unitName || 'kg'}`.trim() : p.unit))
+        : p.unit;
+      const sku = v?.sku || p.sku || `SKU-${p.id}`;
+
+      const rawTiers = Array.isArray(v?.tiers) && v.tiers.length > 0 ? v.tiers : (variants.length === 1 ? (p.tiers || []) : []);
+      let highlightTier = null;
+      if (rawTiers.length > 1) {
+        const tier1 = rawTiers[1];
+        const minQ = Number(tier1.minQty ?? tier1.minQuantity);
+        const tierP = Number(tier1.price != null ? tier1.price : (tier1.tierPrice != null ? tier1.tierPrice : basePrice));
+        if (!Number.isNaN(minQ) && !Number.isNaN(tierP)) {
+          highlightTier = `${minQ}+ units @ ₹${tierP.toFixed(2)}`;
+        }
+      } else if (variants.length === 1) {
+        highlightTier = p.highlightTier || null;
+      }
+
+      return {
+        rowKey,
+        id: p.id,
+        variantId,
+        name: p.name,
+        image: p.image,
+        sku,
+        unit,
+        price,
+        highlightTier
+      };
+    });
+  });
   const loading = usesExternalProducts ? Boolean(propLoading) : localLoading;
+  const totalPages = Math.max(1, Math.ceil(variantRows.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedRows = variantRows.slice((safePage - 1) * pageSize, safePage * pageSize);
   const effectiveInventory = inventory.length > 0 ? inventory : localInventory;
 
   const inventoryByVariantId = effectiveInventory.reduce((acc, item) => {
@@ -59,11 +100,11 @@ export default function ProductPricingManager({
     return acc;
   }, new Map());
 
-  const getProductInventory = (product) => {
-    const vid = product.variantId || product.variants?.[0]?.id;
+  const getRowInventory = (row) => {
+    const vid = row.variantId;
     const entry = vid != null ? inventoryByVariantId.get(vid) : null;
     return {
-      variantId: vid || product.id,
+      variantId: vid || row.id,
       availableQty: entry ? entry.availableQty : 0,
       warehouseId: entry ? entry.warehouseId : 1,
       reorderLevel: entry ? entry.reorderLevel : 50
@@ -98,18 +139,18 @@ export default function ProductPricingManager({
     loadProducts();
   }, [usesExternalProducts]);
 
-  const startEdit = (product) => {
-    const inv = getProductInventory(product);
-    setEditingId(product.id);
-    setEditPrice(product.price);
+  const startEdit = (row) => {
+    const inv = getRowInventory(row);
+    setEditingId(row.rowKey);
+    setEditPrice(row.price);
     setEditStock(String(inv.availableQty));
   };
 
-  const saveEdit = async (id) => {
-    const product = productsList.find(p => p.id === id);
-    if (product && editStock !== '') {
+  const saveEdit = async (rowKey) => {
+    const row = variantRows.find((r) => r.rowKey === rowKey);
+    if (row && editStock !== '') {
       const targetQty = parseFloat(editStock);
-      const inv = getProductInventory(product);
+      const inv = getRowInventory(row);
       if (!Number.isNaN(targetQty) && targetQty >= 0) {
         const adjustment = targetQty - inv.availableQty;
         if (adjustment !== 0) {
@@ -125,6 +166,9 @@ export default function ProductPricingManager({
               const refreshedInv = await api.getInventory();
               setLocalInventory(refreshedInv || []);
             }
+            if (onProductsUpdated) {
+              await onProductsUpdated();
+            }
           } catch (e) {
             console.warn('Inventory adjustment via API failed:', e);
           }
@@ -134,7 +178,7 @@ export default function ProductPricingManager({
 
     const parsedPrice = parseFloat(editPrice);
     if (!Number.isNaN(parsedPrice)) {
-      setPriceOverrides(prev => ({ ...prev, [id]: parsedPrice }));
+      setPriceOverrides(prev => ({ ...prev, [rowKey]: parsedPrice }));
     }
     setEditingId(null);
   };
@@ -305,7 +349,7 @@ export default function ProductPricingManager({
         <div className="p-8 text-center text-xs text-slate-400 font-semibold animate-pulse">
           Loading catalog from API...
         </div>
-      ) : productsList.length === 0 ? (
+      ) : variantRows.length === 0 ? (
         <div className="m-4 sm:m-5 p-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
           <Package className="w-8 h-8 text-slate-300 mx-auto mb-1.5" />
           <p className="text-xs font-bold text-slate-600">No products found in backend database</p>
@@ -324,26 +368,27 @@ export default function ProductPricingManager({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {productsList.map((p) => {
-                const isEditing = editingId === p.id;
+              {paginatedRows.map((row) => {
+                const isEditing = editingId === row.rowKey;
+                const inv = getRowInventory(row);
                 return (
-                  <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
+                  <tr key={row.rowKey} className="hover:bg-slate-50/80 transition-colors">
                     <td className="py-3 px-3">
                       <div className="flex items-center gap-2.5">
                         <img
-                          src={p.image}
-                          alt={p.name}
+                          src={row.image}
+                          alt={row.name}
                           className="w-9 h-9 rounded-lg object-cover border border-slate-200 shrink-0"
                         />
                         <div>
-                          <div className="font-bold text-slate-900 line-clamp-1">{p.name}</div>
-                          <div className="text-[10px] text-slate-400 font-mono">{p.sku || `SKU-${p.id}`}</div>
+                          <div className="font-bold text-slate-900 line-clamp-1">{row.name}</div>
+                          <div className="text-[10px] text-slate-400 font-mono">{row.sku}</div>
                         </div>
                       </div>
                     </td>
 
                     <td className="py-3 px-3 text-slate-600 font-medium">
-                      {p.unit}
+                      {row.unit}
                     </td>
 
                     <td className="py-3 px-3">
@@ -356,16 +401,16 @@ export default function ProductPricingManager({
                         />
                       ) : (
                         <span className="font-black text-slate-900">
-                          ₹{p.price.toFixed(2)}
+                          ₹{row.price.toFixed(2)}
                         </span>
                       )}
                     </td>
 
                     <td className="py-3 px-3">
-                      {p.highlightTier ? (
+                      {row.highlightTier ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[10px] font-bold border border-emerald-200">
                           <Sparkles className="w-2.5 h-2.5 text-emerald-600" />
-                          {p.highlightTier}
+                          {row.highlightTier}
                         </span>
                       ) : (
                         <span className="text-slate-400 text-[11px]">—</span>
@@ -380,22 +425,19 @@ export default function ProductPricingManager({
                           onChange={(e) => setEditStock(e.target.value)}
                           className="w-16 p-1 border border-emerald-500 rounded bg-emerald-50/50 font-bold text-xs"
                         />
-                      ) : (() => {
-                        const inv = getProductInventory(p);
-                        return (
-                          <span className={`font-semibold ${
-                            inv.availableQty < inv.reorderLevel ? 'text-amber-600' : 'text-slate-700'
-                          }`}>
-                            {inv.availableQty} units
-                          </span>
-                        );
-                      })()}
+                      ) : (
+                        <span className={`font-semibold ${
+                          inv.availableQty < inv.reorderLevel ? 'text-amber-600' : 'text-slate-700'
+                        }`}>
+                          {inv.availableQty} units
+                        </span>
+                      )}
                     </td>
 
                     <td className="py-3 px-3 text-right">
                       {isEditing ? (
                         <button
-                          onClick={() => saveEdit(p.id)}
+                          onClick={() => saveEdit(row.rowKey)}
                           className="p-1 rounded-md bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
                           title="Save Changes"
                         >
@@ -403,7 +445,7 @@ export default function ProductPricingManager({
                         </button>
                       ) : (
                         <button
-                          onClick={() => startEdit(p)}
+                          onClick={() => startEdit(row)}
                           className="p-1 rounded-md text-slate-400 hover:text-emerald-700 hover:bg-slate-100 cursor-pointer"
                           title="Edit Price/Stock"
                         >
@@ -417,6 +459,23 @@ export default function ProductPricingManager({
             </tbody>
           </table>
         </div>
+      )}
+
+      {!loading && variantRows.length > 0 && (
+        <Pagination
+          totalItems={variantRows.length}
+          currentPage={safePage}
+          pageSize={pageSize}
+          onPageChange={(page) => {
+            setEditingId(null);
+            setCurrentPage(page);
+          }}
+          onPageSizeChange={(size) => {
+            setEditingId(null);
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+        />
       )}
 
       {/* Add Product Modal */}

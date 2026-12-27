@@ -45,6 +45,11 @@ export default function ProductCard({
       v?.pricePerUnit != null
         ? { rate: Number(v.pricePerUnit), label: v.pricePerUnitLabel || 'unit' }
         : null;
+    const availableQty =
+      v?.availableQty != null
+        ? Number(v.availableQty)
+        : (!v && product.availableQty != null ? Number(product.availableQty) : null);
+    const isOutOfStock = availableQty !== null && !Number.isNaN(availableQty) && availableQty <= 0;
 
     return {
       idx,
@@ -54,6 +59,8 @@ export default function ProductCard({
       unit,
       unitName,
       perUnit,
+      availableQty,
+      isOutOfStock,
       tiers,
       highlightTier,
       productPayload: {
@@ -63,6 +70,7 @@ export default function ProductCard({
         mrp,
         unit,
         unitName,
+        availableQty,
         tiers,
         highlightTier
       }
@@ -73,11 +81,25 @@ export default function ProductCard({
     ? product.variants.map((v, idx) => buildVariantData(v, idx))
     : [buildVariantData(null, 0)];
 
-  const activeData = variantList[selectedVariantIdx] || variantList[0];
-  // On Home page cards, display the variant with the lowest product price
-  const homeDisplayData = variantList.length > 1
-    ? variantList.reduce((best, curr) => (curr.price < best.price ? curr : best), variantList[0])
-    : activeData;
+  const firstAvailableIdx = variantList.findIndex((v) => !v.isOutOfStock);
+  const allVariantsOutOfStock = variantList.length > 0 && firstAvailableIdx === -1;
+  const availableVariantCount = variantList.filter((v) => !v.isOutOfStock).length;
+  const canSwitchVariants = availableVariantCount > 1;
+  const isWholeCardOutOfStock = allVariantsOutOfStock;
+
+  const resolvedSelectedIdx =
+    variantList[selectedVariantIdx] && !variantList[selectedVariantIdx].isOutOfStock
+      ? selectedVariantIdx
+      : (firstAvailableIdx !== -1 ? firstAvailableIdx : 0);
+
+  const activeData = variantList[resolvedSelectedIdx] || variantList[0];
+  // On Home page cards, display the lowest-priced available variant (or lowest overall if all are out of stock)
+  const homeCandidates = !allVariantsOutOfStock
+    ? variantList.filter((v) => !v.isOutOfStock)
+    : variantList;
+  const homeDisplayData = homeCandidates.length > 1
+    ? homeCandidates.reduce((best, curr) => (curr.price < best.price ? curr : best), homeCandidates[0])
+    : (homeCandidates[0] || activeData);
   const isWishlisted = isInWishlist(product.id);
   const activeQty = getItemQuantity(product.id, activeData.variantId);
   const totalCardQty = variantList.reduce(
@@ -86,10 +108,12 @@ export default function ProductCard({
   );
 
   const handleSelectVariant = (vData) => {
+    if (vData.isOutOfStock || !canSwitchVariants) return;
     setSelectedVariantIdx(vData.idx);
   };
 
   const handleIncrement = () => {
+    if (isWholeCardOutOfStock || activeData.isOutOfStock) return;
     if (activeQty === 0) {
       addToCart(activeData.productPayload, 1);
       showToast('Item added to cart', 'success');
@@ -106,7 +130,7 @@ export default function ProductCard({
     if (!targetVariant) return;
 
     const targetQty = getItemQuantity(product.id, targetVariant.variantId);
-    if (targetVariant.idx !== selectedVariantIdx) {
+    if (targetVariant.idx !== resolvedSelectedIdx && !targetVariant.isOutOfStock) {
       setSelectedVariantIdx(targetVariant.idx);
     }
 
@@ -123,7 +147,11 @@ export default function ProductCard({
     return (
       <div
         id={id}
-        className={`bg-white rounded-2xl p-3 sm:p-4 border shadow-xs hover:shadow-md transition-all relative ${
+        className={`rounded-2xl p-3 sm:p-4 border shadow-xs transition-all relative ${
+          isWholeCardOutOfStock
+            ? 'bg-slate-50/90 opacity-75 select-none'
+            : 'bg-white hover:shadow-md'
+        } ${
           isHighlighted
             ? 'border-orange-400 ring-2 ring-orange-400/70 shadow-md'
             : 'border-slate-200/80'
@@ -132,13 +160,17 @@ export default function ProductCard({
         <div className="flex gap-3 sm:gap-4 items-start">
           {/* Left Details + Variants (Top to Bottom) */}
           <div className="flex-1 min-w-0 pr-1">
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-snug truncate">
+            <h3 className={`text-sm sm:text-base font-bold leading-snug truncate ${
+              isWholeCardOutOfStock ? 'text-slate-500' : 'text-slate-900'
+            }`}>
               {product.name}
             </h3>
 
             {/* Price section for currently focused variant */}
             <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
-              <span className="text-base sm:text-lg font-black text-slate-900">
+              <span className={`text-base sm:text-lg font-black ${
+                isWholeCardOutOfStock ? 'text-slate-500' : 'text-slate-900'
+              }`}>
                 ₹{activeData.price.toFixed(2)}
               </span>
               {activeData.perUnit && (
@@ -159,7 +191,7 @@ export default function ProductCard({
             </div>
 
             {/* Wholesale Tier Highlight Banner (Clickable to see all tiers modal) */}
-            {activeData.highlightTier && (
+            {!isWholeCardOutOfStock && activeData.highlightTier && (
               <button
                 type="button"
                 onClick={() => onOpenTiers && onOpenTiers(activeData.productPayload)}
@@ -176,7 +208,49 @@ export default function ProductCard({
               {variantList.map((vData) => {
                 const vQty = getItemQuantity(product.id, vData.variantId);
                 const isInCart = vQty > 0;
-                const isFocused = vData.idx === selectedVariantIdx;
+                const isFocused = !vData.isOutOfStock && vData.idx === resolvedSelectedIdx;
+
+                if (vData.isOutOfStock) {
+                  return (
+                    <div
+                      key={vData.variantId || vData.idx}
+                      className="inline-flex items-center gap-1.5 max-w-full flex-wrap"
+                    >
+                      <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
+                        title={`${vData.unit} — Out of stock`}
+                        className="variant-badge-btn inline-flex items-center justify-center min-h-[28px] max-w-full px-3 py-1 rounded-full text-xs font-bold border bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed select-none"
+                      >
+                        <span className="truncate line-through">{vData.unit}</span>
+                      </button>
+                      {!isWholeCardOutOfStock && (
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-red-50 text-red-600 border border-red-200 text-[10px] font-bold leading-none whitespace-nowrap">
+                          Out of stock
+                        </span>
+                      )}
+                    </div>
+                  );
+                }
+
+                if (!canSwitchVariants) {
+                  return (
+                    <span
+                      key={vData.variantId || vData.idx}
+                      title={`${vData.unit} — ₹${vData.price.toFixed(2)}${isInCart ? ` (${vQty} in cart)` : ''}`}
+                      className="variant-badge-btn inline-flex items-center justify-center min-h-[28px] max-w-full px-3 py-1 rounded-full text-xs font-bold border bg-primary-500 text-white border-primary-600 shadow-xs cursor-default select-none"
+                    >
+                      <span className="truncate">{vData.unit}</span>
+                      {isInCart && (
+                        <span className="ml-1 font-black shrink-0 text-orange-300">
+                          ×{vQty}
+                        </span>
+                      )}
+                    </span>
+                  );
+                }
+
                 return (
                   <button
                     key={vData.variantId || vData.idx}
@@ -207,13 +281,23 @@ export default function ProductCard({
               <img
                 src={product.image}
                 alt={product.name}
-                className="w-full h-full object-cover rounded-lg hover:scale-105 transition-transform"
+                className={`w-full h-full object-cover rounded-lg transition-transform ${
+                  isWholeCardOutOfStock ? 'grayscale opacity-60' : 'hover:scale-105'
+                }`}
                 loading="lazy"
                 onError={(e) => {
                   e.target.onerror = null;
                   e.target.src = 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=300&auto=format&fit=crop&q=80';
                 }}
               />
+
+              {isWholeCardOutOfStock && (
+                <div className="absolute inset-0 bg-slate-900/45 flex items-center justify-center p-1 pointer-events-none">
+                  <span className="px-1.5 py-0.5 rounded bg-red-600/95 text-white text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-center leading-tight shadow-xs">
+                    Out of Stock
+                  </span>
+                </div>
+              )}
 
               {/* Wishlist Heart Button */}
               <button
@@ -234,32 +318,35 @@ export default function ProductCard({
             </div>
 
             {/* Quantity Stepper (- total count +) Always Below Image */}
-            <div
-              className="inline-flex items-center rounded-full border border-orange-300 bg-orange-50/70 overflow-hidden shrink-0 shadow-2xs"
-              role="group"
-              aria-label={`Quantity for ${product.name}`}
-            >
-              <button
-                type="button"
-                onClick={handleDecrement}
-                disabled={totalCardQty <= 0}
-                aria-label="Decrease quantity"
-                className="w-7 h-7 flex items-center justify-center text-orange-700 hover:bg-orange-100 active:scale-95 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+            {(!isWholeCardOutOfStock || totalCardQty > 0) && (
+              <div
+                className="inline-flex items-center rounded-full border border-orange-300 bg-orange-50/70 overflow-hidden shrink-0 shadow-2xs"
+                role="group"
+                aria-label={`Quantity for ${product.name}`}
               >
-                <Minus className="w-3.5 h-3.5" />
-              </button>
-              <span className="min-w-[24px] px-1 text-center text-xs font-black text-slate-900 select-none">
-                {totalCardQty}
-              </span>
-              <button
-                type="button"
-                onClick={handleIncrement}
-                aria-label="Increase quantity"
-                className="w-7 h-7 flex items-center justify-center bg-orange-500 hover:bg-orange-600 text-white active:scale-95 transition-colors cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={handleDecrement}
+                  disabled={totalCardQty <= 0}
+                  aria-label="Decrease quantity"
+                  className="w-7 h-7 flex items-center justify-center text-orange-700 hover:bg-orange-100 active:scale-95 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <span className="min-w-[24px] px-1 text-center text-xs font-black text-slate-900 select-none">
+                  {totalCardQty}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleIncrement}
+                  disabled={isWholeCardOutOfStock || activeData.isOutOfStock}
+                  aria-label="Increase quantity"
+                  className="w-7 h-7 flex items-center justify-center bg-orange-500 hover:bg-orange-600 text-white active:scale-95 transition-colors cursor-pointer disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed disabled:hover:bg-slate-300"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -267,32 +354,49 @@ export default function ProductCard({
   }
 
   // ================= COMPACT GRID CARD (Home Page Horizontal Sections) =================
+  const canClickHomeCard = Boolean(onCardClick) && !isWholeCardOutOfStock;
   return (
     <div
-      onClick={onCardClick}
-      role={onCardClick ? 'button' : undefined}
-      tabIndex={onCardClick ? 0 : undefined}
+      onClick={canClickHomeCard ? onCardClick : undefined}
+      role={canClickHomeCard ? 'button' : undefined}
+      tabIndex={canClickHomeCard ? 0 : undefined}
+      aria-disabled={isWholeCardOutOfStock || undefined}
       onKeyDown={(e) => {
-        if (onCardClick && (e.key === 'Enter' || e.key === ' ')) {
+        if (canClickHomeCard && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
           onCardClick();
         }
       }}
-      className="w-44 sm:w-52 md:w-56 shrink-0 bg-white rounded-2xl p-2.5 sm:p-3 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-emerald-300 transition-all flex flex-col justify-between relative group cursor-pointer"
+      className={`w-44 sm:w-52 md:w-56 shrink-0 rounded-2xl p-2.5 sm:p-3 border shadow-xs transition-all flex flex-col justify-between relative group ${
+        isWholeCardOutOfStock
+          ? 'bg-slate-50/90 border-slate-200/90 opacity-75 cursor-not-allowed select-none'
+          : 'bg-white border-slate-200/80 hover:shadow-md hover:border-emerald-300 cursor-pointer'
+      }`}
     >
       <div>
         {/* Image Container */}
-        <div className="relative w-full h-24 sm:h-28 rounded-xl bg-emerald-50/40 overflow-hidden mb-2 border border-slate-100">
+        <div className="relative w-full h-28 sm:h-32 rounded-xl bg-white p-1.5 overflow-hidden mb-2 border border-slate-100 flex items-center justify-center">
           <img
             src={product.image}
             alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+            className={`w-full h-full object-contain transition-transform ${
+              isWholeCardOutOfStock ? 'grayscale opacity-60' : 'group-hover:scale-105'
+            }`}
             loading="lazy"
             onError={(e) => {
               e.target.onerror = null;
               e.target.src = 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=300&auto=format&fit=crop&q=80';
             }}
           />
+
+          {/* Whole-Card Out of Stock Overlay (Single variant OOS or all variants OOS) */}
+          {isWholeCardOutOfStock && (
+            <div className="absolute inset-0 bg-slate-900/45 flex items-center justify-center p-2 pointer-events-none">
+              <span className="px-2.5 py-1 rounded-md bg-red-600/95 text-white text-[10px] sm:text-xs font-extrabold uppercase tracking-wider shadow-sm">
+                Out of Stock
+              </span>
+            </div>
+          )}
 
           {/* Wishlist Heart Button */}
           <button
@@ -311,22 +415,26 @@ export default function ProductCard({
             <Heart className={`w-3.5 h-3.5 ${isWishlisted ? 'fill-current text-red-500' : ''}`} />
           </button>
 
-          {/* Multi-variant Indicator */}
-          {variantList.length > 1 && (
+          {/* Multi-variant Indicator (shows only available in-stock options count) */}
+          {!isWholeCardOutOfStock && availableVariantCount > 1 && (
             <span className="absolute bottom-1.5 left-1.5 inline-flex items-center px-2 py-0.5 rounded-full bg-orange-500/95 text-white text-[9px] font-bold shadow-xs backdrop-blur-xs">
-              {variantList.length} options
+              {availableVariantCount} options
             </span>
           )}
         </div>
 
         {/* Product Information (Price Details & Bulk Offer Badge Only) */}
         <div className="space-y-1">
-          <h4 className="text-xs font-bold text-slate-800 line-clamp-1 leading-snug" title={product.name}>
+          <h4 className={`text-xs font-bold line-clamp-1 leading-snug ${
+            isWholeCardOutOfStock ? 'text-slate-500' : 'text-slate-800'
+          }`} title={product.name}>
             {product.name}
           </h4>
 
           <div className="flex items-baseline flex-wrap gap-x-1.5">
-            <span className="text-xs sm:text-sm font-extrabold text-slate-900">
+            <span className={`text-xs sm:text-sm font-extrabold ${
+              isWholeCardOutOfStock ? 'text-slate-500' : 'text-slate-900'
+            }`}>
               ₹{homeDisplayData.price.toFixed(2)}
             </span>
             {homeDisplayData.perUnit && (
@@ -341,7 +449,7 @@ export default function ProductCard({
             )}
           </div>
 
-          {homeDisplayData.highlightTier && (
+          {!isWholeCardOutOfStock && homeDisplayData.highlightTier && (
             <button
               type="button"
               onClick={(e) => {

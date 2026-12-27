@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FileText, Package, Truck, RefreshCw } from 'lucide-react';
 import { useAuth } from '../modules/auth/context/AuthContext';
 import { api } from '../services/api';
+import Pagination from '../components/common/Pagination';
 
 function getOrderStatusBadgeClass(status = '') {
   const s = status.toLowerCase();
@@ -18,6 +19,8 @@ export default function CustomerOrdersPage() {
 
   const [orders, setOrders] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const loadOrders = useCallback(async () => {
     if (!currentUser?.id) {
@@ -40,6 +43,10 @@ export default function CustomerOrdersPage() {
   useEffect(() => {
     loadOrders();
   }, [loadOrders]);
+
+  const totalPages = Math.max(1, Math.ceil(orders.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedOrders = orders.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   return (
     <div className="max-w-4xl mx-auto px-3 sm:px-6 py-4 pb-24 animate-fadeIn">
@@ -85,7 +92,7 @@ export default function CustomerOrdersPage() {
           </div>
         ) : (
           <div className="space-y-3">
-            {orders.map((order) => (
+            {paginatedOrders.map((order) => (
               <div
                 key={order.id}
                 className="p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-300 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-50/50"
@@ -129,6 +136,18 @@ export default function CustomerOrdersPage() {
                 </div>
               </div>
             ))}
+
+            <Pagination
+              totalItems={orders.length}
+              currentPage={safePage}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setCurrentPage(1);
+              }}
+              className="px-0 sm:px-0 pb-0 mt-4"
+            />
           </div>
         )}
       </div>

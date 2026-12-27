@@ -30,6 +30,7 @@ import com.harinifoods.wholesale.modules.catalog.repo.CategoryRepository;
 import com.harinifoods.wholesale.modules.catalog.repo.ProductRepository;
 import com.harinifoods.wholesale.modules.catalog.repo.ProductVariantRepository;
 import com.harinifoods.wholesale.modules.catalog.repo.UnitRepository;
+import com.harinifoods.wholesale.modules.inventory.repo.InventoryRepository;
 import com.harinifoods.wholesale.modules.pricing.dto.PriceTierDto;
 import com.harinifoods.wholesale.modules.pricing.model.PriceList;
 import com.harinifoods.wholesale.modules.pricing.model.ProductPrice;
@@ -47,6 +48,7 @@ public class ProductService {
     private final ProductVariantRepository productVariantRepository;
     private final ProductPriceRepository productPriceRepository;
     private final PriceListRepository priceListRepository;
+    private final InventoryRepository inventoryRepository;
 
     public ProductService(
             ProductRepository productRepository,
@@ -55,7 +57,8 @@ public class ProductService {
             UnitRepository unitRepository,
             ProductVariantRepository productVariantRepository,
             ProductPriceRepository productPriceRepository,
-            PriceListRepository priceListRepository) {
+            PriceListRepository priceListRepository,
+            InventoryRepository inventoryRepository) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
         this.brandRepository = brandRepository;
@@ -63,6 +66,7 @@ public class ProductService {
         this.productVariantRepository = productVariantRepository;
         this.productPriceRepository = productPriceRepository;
         this.priceListRepository = priceListRepository;
+        this.inventoryRepository = inventoryRepository;
     }
 
     public PageResponse<ProductSummaryDto> searchProducts(Long categoryId, Long brandId, String keyword, Pageable pageable) {
@@ -84,7 +88,9 @@ public class ProductService {
                 productPriceRepository.findActiveTiersByVariantIds(variantIds).stream()
                         .collect(Collectors.groupingBy(pp -> pp.getProductVariant().getId()));
 
-        Page<ProductSummaryDto> dtoPage = page.map(p -> mapToSummaryDto(p, priceMap));
+        Map<Long, BigDecimal> stockMap = loadStockMap(variantIds);
+
+        Page<ProductSummaryDto> dtoPage = page.map(p -> mapToSummaryDto(p, priceMap, stockMap));
         return PageResponse.from(dtoPage);
     }
 
@@ -97,7 +103,20 @@ public class ProductService {
                 productPriceRepository.findActiveTiersByVariantIds(variantIds).stream()
                         .collect(Collectors.groupingBy(pp -> pp.getProductVariant().getId()));
 
-        return mapToSummaryDto(product, priceMap);
+        Map<Long, BigDecimal> stockMap = loadStockMap(variantIds);
+
+        return mapToSummaryDto(product, priceMap, stockMap);
+    }
+
+    private Map<Long, BigDecimal> loadStockMap(List<Long> variantIds) {
+        if (variantIds == null || variantIds.isEmpty()) {
+            return Map.of();
+        }
+        return inventoryRepository.sumAvailableQtyByVariantIds(variantIds).stream()
+                .collect(Collectors.toMap(
+                        row -> (Long) row[0],
+                        row -> row[1] != null ? (BigDecimal) row[1] : BigDecimal.ZERO
+                ));
     }
 
     @Transactional
@@ -189,7 +208,7 @@ public class ProductService {
         return getProductById(savedProduct.getId());
     }
 
-    private ProductSummaryDto mapToSummaryDto(Product product, Map<Long, List<ProductPrice>> priceMap) {
+    private ProductSummaryDto mapToSummaryDto(Product product, Map<Long, List<ProductPrice>> priceMap, Map<Long, BigDecimal> stockMap) {
         String primaryImage = product.getImages().stream()
                 .filter(img -> Boolean.TRUE.equals(img.getIsPrimary()))
                 .map(ProductImage::getImageUrl)
@@ -235,6 +254,7 @@ public class ProductService {
                             .basePrice(basePrice)
                             .pricePerUnit(perUnit != null ? perUnit.rate() : null)
                             .pricePerUnitLabel(perUnit != null ? perUnit.label() : null)
+                            .availableQty(stockMap.get(v.getId()))
                             .tiers(tierDtos)
                             .build();
                 }).collect(Collectors.toList());

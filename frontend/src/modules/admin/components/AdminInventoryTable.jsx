@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Warehouse, AlertTriangle, CheckCircle2, Search, Edit2, Check, X } from 'lucide-react';
 import { api } from '../../../services/api';
+import Pagination from '../../../components/common/Pagination';
 
 export default function AdminInventoryTable({
   inventory = [],
@@ -13,6 +14,8 @@ export default function AdminInventoryTable({
   const [editingId, setEditingId] = useState(null);
   const [newQty, setNewQty] = useState('');
   const [saving, setSaving] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const isLowStock = (item) => {
     const avail = Number(item.availableQty ?? item.quantityAvailable ?? 0);
@@ -30,6 +33,10 @@ export default function AdminInventoryTable({
       (item.warehouseName || '').toLowerCase().includes(q)
     );
   });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedInventory = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   const startEdit = (item) => {
     setEditingId(item.id);
@@ -79,7 +86,10 @@ export default function AdminInventoryTable({
               <button
                 key={tab}
                 type="button"
-                onClick={() => setFilter(tab)}
+                onClick={() => {
+                  setFilter(tab);
+                  setCurrentPage(1);
+                }}
                 className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
                   filter === tab
                     ? 'bg-emerald-600 text-white shadow-2xs'
@@ -96,7 +106,10 @@ export default function AdminInventoryTable({
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Search SKU or item..."
               className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
             />
@@ -130,7 +143,7 @@ export default function AdminInventoryTable({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filtered.map((item) => {
+              {paginatedInventory.map((item) => {
                 const avail = Number(item.availableQty ?? item.quantityAvailable ?? 0);
                 const reserved = Number(item.reservedQty || 0);
                 const reorder = Number(item.reorderLevel) || 50;
@@ -228,6 +241,23 @@ export default function AdminInventoryTable({
             </tbody>
           </table>
         </div>
+      )}
+
+      {!loading && filtered.length > 0 && (
+        <Pagination
+          totalItems={filtered.length}
+          currentPage={safePage}
+          pageSize={pageSize}
+          onPageChange={(page) => {
+            setEditingId(null);
+            setCurrentPage(page);
+          }}
+          onPageSizeChange={(size) => {
+            setEditingId(null);
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+        />
       )}
     </div>
   );

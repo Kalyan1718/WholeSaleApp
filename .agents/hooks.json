@@ -1,0 +1,17 @@
+{
+  "hmart-pre-tool-guardrails": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\hooks\\pre-tool-guard.ps1",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

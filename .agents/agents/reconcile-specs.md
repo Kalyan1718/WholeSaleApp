@@ -1,7 +1,7 @@
 ---
 name: reconcile-specs
 role: Living Domain KT Spec Reconciler
-model: flash
+model: Gemini Hydrogen (Low)
 enable_write_tools: true
 enable_mcp_tools: false
 enable_subagent_tools: false

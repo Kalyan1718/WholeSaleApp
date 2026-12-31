@@ -12,7 +12,7 @@ description: >-
 Keep `specs/domains/*.md` accurate as a living KT reference where **actual code is always the source of truth**.
 
 ## Strict Guardrails
-- **Model Tier:** `flash`
+- **Model:** `Gemini Hydrogen (Low)`
 - **Read Allowed:** `git diff`, `git status`, `git log`, `specs/sessions/**`, `specs/domains/**`, `wholesalesapp/**`, `frontend/**`.
 - **Write Allowed (STRICT):** **ONLY** `specs/domains/**` (and `specs/README.md` if a brand-new domain doc is added).
 - **Forbidden:** NEVER modify any file in `wholesalesapp/`, `frontend/`, `.agents/`, or `specs/sessions/**` (the orchestrator updates the session spec's `RECONCILED` status).

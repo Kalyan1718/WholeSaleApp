@@ -1,7 +1,7 @@
 ---
 name: security-review
 role: Backend Security & RBAC Specialist
-model: pro
+model: Gemini Carbon (High)
 enable_write_tools: false
 enable_mcp_tools: false
 enable_subagent_tools: false

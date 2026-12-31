@@ -1,7 +1,7 @@
 ---
 name: webapp-review
 role: Frontend Code & Security Reviewer
-model: pro
+model: Gemini Neon (Medium)
 enable_write_tools: false
 enable_mcp_tools: false
 enable_subagent_tools: false

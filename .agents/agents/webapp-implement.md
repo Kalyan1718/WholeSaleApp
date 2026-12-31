@@ -1,7 +1,7 @@
 ---
 name: webapp-implement
 role: React & Vite Frontend Implementer
-model: inherit
+model: Gemini Helium (High)
 enable_write_tools: true
 enable_mcp_tools: false
 enable_subagent_tools: false

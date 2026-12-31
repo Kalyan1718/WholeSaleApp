@@ -1,7 +1,7 @@
 ---
 name: backend-implement
 role: Spring Boot Backend Implementer
-model: inherit
+model: Gemini Neon (Medium)
 enable_write_tools: true
 enable_mcp_tools: false
 enable_subagent_tools: false

@@ -1,7 +1,7 @@
 ---
 name: planner
 role: Spec & Architecture Planner
-model: pro
+model: Gemini Neon (High)
 enable_write_tools: true
 enable_mcp_tools: false
 enable_subagent_tools: false

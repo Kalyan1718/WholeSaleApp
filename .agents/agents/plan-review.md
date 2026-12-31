@@ -1,7 +1,7 @@
 ---
 name: plan-review
 role: Code-Grounded Plan Reviewer
-model: pro
+model: Gemini Carbon (High)
 enable_write_tools: true
 enable_mcp_tools: false
 enable_subagent_tools: false

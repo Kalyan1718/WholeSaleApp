@@ -1,7 +1,7 @@
 ---
 name: webapp-security-review
 role: Frontend Security & Portal Isolation Specialist
-model: pro
+model: Gemini Carbon (Medium)
 enable_write_tools: false
 enable_mcp_tools: false
 enable_subagent_tools: false

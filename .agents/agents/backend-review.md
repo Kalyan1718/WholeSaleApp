@@ -1,7 +1,7 @@
 ---
 name: backend-review
 role: Backend Code, Concurrency, Perf & Security Reviewer
-model: pro
+model: Gemini Neon (High)
 enable_write_tools: false
 enable_mcp_tools: false
 enable_subagent_tools: false

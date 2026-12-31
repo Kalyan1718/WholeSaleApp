@@ -1,7 +1,7 @@
 ---
 name: backend-test
 role: Spring Boot Test Engineer
-model: flash
+model: Gemini Helium (Medium)
 enable_write_tools: true
 enable_mcp_tools: false
 enable_subagent_tools: false

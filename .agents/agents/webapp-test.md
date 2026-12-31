@@ -1,7 +1,7 @@
 ---
 name: webapp-test
 role: Frontend Test & Build Verification Engineer
-model: flash
+model: Gemini Hydrogen (Medium)
 enable_write_tools: true
 enable_mcp_tools: false
 enable_subagent_tools: false

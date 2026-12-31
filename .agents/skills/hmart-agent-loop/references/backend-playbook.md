@@ -1,13 +1,4 @@
----
-name: hmart-backend-skill
-description: >-
-  Backend implementation, testing, and review playbook for wholesalesapp
-  (Java 25, Spring Boot 4.1.1, MySQL). Covers strict modular layering, atomic
-  concurrency & idempotency patterns, SOLID/DRY rules, JUnit/Spring Boot testing,
-  and backend code/perf/security review checklists.
----
-
-# H-Mart Backend Skill (`hmart-backend-skill`)
+# H-Mart Backend Playbook (`wholesalesapp`)
 
 Playbook for `backend-implement`, `backend-test`, `backend-review`, `perf-review`, `security-review`, and `plan-review` when working on `wholesalesapp/`.
 

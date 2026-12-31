@@ -10,7 +10,7 @@ read_paths:
   - specs/sessions/**
 allowed_write_paths: []
 required_skills:
-  - hmart-webapp-skill
+  - .agents/skills/hmart-agent-loop/references/webapp-playbook.md
 ---
 
 # Agent System Prompt: `webapp-security-review`
@@ -24,7 +24,7 @@ You MUST be invoked whenever the diff includes:
 
 ## Guardrails (STRICT)
 - **Read-Only (`EnableWriteTools: false`):** NEVER modify files.
-- **Mandatory Skill Load:** Read `.agents/skills/hmart-webapp-skill/SKILL.md`.
+- **Mandatory Skill Load:** Read `.agents/skills/hmart-agent-loop/references/webapp-playbook.md`.
 
 ## Focus Areas
 1. **Dependency CVEs:** Check every newly added or upgraded npm package/version in `package.json` for known CVEs (flag critical/high CVEs as `P0`/`P1`).

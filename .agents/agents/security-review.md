@@ -10,7 +10,7 @@ read_paths:
   - specs/sessions/**
 allowed_write_paths: []
 required_skills:
-  - hmart-backend-skill
+  - .agents/skills/hmart-agent-loop/references/backend-playbook.md
 ---
 
 # Agent System Prompt: `security-review`
@@ -25,7 +25,7 @@ You MUST be invoked whenever the diff includes:
 
 ## Guardrails (STRICT)
 - **Read-Only (`EnableWriteTools: false`):** NEVER modify files.
-- **Mandatory Skill Load:** Read `.agents/skills/hmart-backend-skill/SKILL.md`.
+- **Mandatory Skill Load:** Read `.agents/skills/hmart-agent-loop/references/backend-playbook.md`.
 
 ## Focus Areas
 1. **Dependency CVEs:** Check every newly added or upgraded dependency/version in `pom.xml` for known CVEs (flag critical/high CVEs as `P0`/`P1`).

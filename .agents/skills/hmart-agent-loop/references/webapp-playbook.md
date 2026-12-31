@@ -1,13 +1,4 @@
----
-name: hmart-webapp-skill
-description: >-
-  Frontend implementation, testing, and review playbook for WholeSaleApp
-  frontend (React 19, Vite 8, Tailwind CSS v4, React Router 7, oxlint).
-  Focuses on clean, non-overcomplicated React patterns, centralized api.js
-  usage, 3-portal separation, and frontend security/review checklists.
----
-
-# H-Mart Webapp Skill (`hmart-webapp-skill`)
+# H-Mart Webapp Playbook (`frontend`)
 
 Playbook for `webapp-implement`, `webapp-test`, `webapp-review`, `webapp-security-review`, and `plan-review` when working on `frontend/`.
 

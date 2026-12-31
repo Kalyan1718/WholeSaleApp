@@ -42,19 +42,19 @@ Before invoking any subagent:
 3. Call `invoke_subagent` with its assigned `Model` tier from the table below.
 4. Repo-wide hard guardrails (blocking commits/pushes to `main`, force-pushes, `.env`/secret edits, and destructive commands) are additionally enforced deterministically by **`.agents/hooks.json`**.
 
-| Agent | Definition File | Model (`invoke_subagent`) | `EnableWriteTools` | Read Scope | Allowed Write Paths (Strict) | Required Skill Load |
+| Agent | Definition File | Model (`invoke_subagent`) | `EnableWriteTools` | Read Scope | Allowed Write Paths (Strict) | Required Playbook / Skill |
 |---|---|---|---|---|---|---|
 | `planner` | `.agents/agents/planner.md` | `Gemini Neon (High)` | `true` | `GEMINI.md`, `specs/domains/**`, `specs/sessions/TEMPLATE.md` | **ONLY** `specs/sessions/**` | None (uses `specs/domains/**`) |
-| `plan-review` | `.agents/agents/plan-review.md` | `Gemini Carbon (High)` | `true` | Actual codebase (`wholesalesapp/**`, `frontend/**`), `specs/domains/**`, `specs/sessions/**` | **ONLY** `specs/sessions/**` (NEVER edit source/test code) | `hmart-backend-skill` and/or `hmart-webapp-skill` (by scope) |
-| `backend-implement` | `.agents/agents/backend-implement.md` | `Gemini Neon (Medium)` | `true` | `wholesalesapp/**`, `specs/sessions/**` | **ONLY** `wholesalesapp/src/main/java/**` (+ `src/main/resources/**` only if listed in spec) | `hmart-backend-skill` |
-| `backend-test` | `.agents/agents/backend-test.md` | `Gemini Helium (Medium)` | `true` | `wholesalesapp/**`, `specs/sessions/**` | **ONLY** `wholesalesapp/src/test/java/**` (+ `src/test/resources/**`) | `hmart-backend-skill` |
-| `backend-review` | `.agents/agents/backend-review.md` | `Gemini Neon (High)` | `false` (**Read-Only**) | `git diff`, `wholesalesapp/**`, `specs/sessions/**` | **NONE** | `hmart-backend-skill` |
-| `perf-review` *(mandatory on trigger)* | `.agents/agents/perf-review.md` | `Gemini Carbon (High)` | `false` (**Read-Only**) | `git diff`, `wholesalesapp/**`, `specs/sessions/**` | **NONE** | `hmart-backend-skill` |
-| `security-review` *(mandatory on trigger)* | `.agents/agents/security-review.md` | `Gemini Carbon (High)` | `false` (**Read-Only**) | `git diff`, `wholesalesapp/**`, `specs/sessions/**` | **NONE** | `hmart-backend-skill` |
-| `webapp-implement` | `.agents/agents/webapp-implement.md` | `Gemini Helium (High)` | `true` | `frontend/**`, `specs/sessions/**` | **ONLY** `frontend/src/**` (excluding `*.test.*`, `*.spec.*`, `__tests__/**`) | `hmart-webapp-skill` |
-| `webapp-test` | `.agents/agents/webapp-test.md` | `Gemini Hydrogen (Medium)` | `true` | `frontend/**`, `specs/sessions/**` | **ONLY** `frontend/src/**/*.test.*`, `frontend/src/**/*.spec.*`, `frontend/src/__tests__/**` | `hmart-webapp-skill` |
-| `webapp-review` | `.agents/agents/webapp-review.md` | `Gemini Neon (Medium)` | `false` (**Read-Only**) | `git diff`, `frontend/**`, `specs/sessions/**` | **NONE** | `hmart-webapp-skill` |
-| `webapp-security-review` *(mandatory on trigger)* | `.agents/agents/webapp-security-review.md` | `Gemini Carbon (Medium)` | `false` (**Read-Only**) | `git diff`, `frontend/**`, `specs/sessions/**` | **NONE** | `hmart-webapp-skill` |
+| `plan-review` | `.agents/agents/plan-review.md` | `Gemini Carbon (High)` | `true` | Actual codebase (`wholesalesapp/**`, `frontend/**`), `specs/domains/**`, `specs/sessions/**` | **ONLY** `specs/sessions/**` (NEVER edit source/test code) | `references/backend-playbook.md` and/or `references/webapp-playbook.md` |
+| `backend-implement` | `.agents/agents/backend-implement.md` | `Gemini Neon (Medium)` | `true` | `wholesalesapp/**`, `specs/sessions/**` | **ONLY** `wholesalesapp/src/main/java/**` (+ `src/main/resources/**` only if listed in spec) | `references/backend-playbook.md` |
+| `backend-test` | `.agents/agents/backend-test.md` | `Gemini Helium (Medium)` | `true` | `wholesalesapp/**`, `specs/sessions/**` | **ONLY** `wholesalesapp/src/test/java/**` (+ `src/test/resources/**`) | `references/backend-playbook.md` |
+| `backend-review` | `.agents/agents/backend-review.md` | `Gemini Neon (High)` | `false` (**Read-Only**) | `git diff`, `wholesalesapp/**`, `specs/sessions/**` | **NONE** | `references/backend-playbook.md` |
+| `perf-review` *(mandatory on trigger)* | `.agents/agents/perf-review.md` | `Gemini Carbon (High)` | `false` (**Read-Only**) | `git diff`, `wholesalesapp/**`, `specs/sessions/**` | **NONE** | `references/backend-playbook.md` |
+| `security-review` *(mandatory on trigger)* | `.agents/agents/security-review.md` | `Gemini Carbon (High)` | `false` (**Read-Only**) | `git diff`, `wholesalesapp/**`, `specs/sessions/**` | **NONE** | `references/backend-playbook.md` |
+| `webapp-implement` | `.agents/agents/webapp-implement.md` | `Gemini Helium (High)` | `true` | `frontend/**`, `specs/sessions/**` | **ONLY** `frontend/src/**` (excluding `*.test.*`, `*.spec.*`, `__tests__/**`) | `references/webapp-playbook.md` |
+| `webapp-test` | `.agents/agents/webapp-test.md` | `Gemini Hydrogen (Medium)` | `true` | `frontend/**`, `specs/sessions/**` | **ONLY** `frontend/src/**/*.test.*`, `frontend/src/**/*.spec.*`, `frontend/src/__tests__/**` | `references/webapp-playbook.md` |
+| `webapp-review` | `.agents/agents/webapp-review.md` | `Gemini Neon (Medium)` | `false` (**Read-Only**) | `git diff`, `frontend/**`, `specs/sessions/**` | **NONE** | `references/webapp-playbook.md` |
+| `webapp-security-review` *(mandatory on trigger)* | `.agents/agents/webapp-security-review.md` | `Gemini Carbon (Medium)` | `false` (**Read-Only**) | `git diff`, `frontend/**`, `specs/sessions/**` | **NONE** | `references/webapp-playbook.md` |
 | `reconcile-specs` | `.agents/agents/reconcile-specs.md` | `Gemini Hydrogen (Low)` | `true` | `git diff`, codebase, `specs/sessions/**` | **ONLY** `specs/domains/**` (NEVER edit source code or `specs/sessions/**`) | `reconcile-specs` |
 
 ---

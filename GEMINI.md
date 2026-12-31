@@ -8,7 +8,7 @@
   - `specs/` — Spec-Driven Development (SDD) artifacts:
     - `specs/domains/` — Living domain Knowledge Transfer (KT) docs kept in sync with actual code.
     - `specs/sessions/` — Per-task/session specifications, plans, API contracts, and sign-off records.
-  - `.agents/skills/` — Antigravity workflow & domain skills (`hmart-agent-loop`, `reconcile-specs`, `hmart-backend-skill`, `hmart-webapp-skill`).
+  - `.agents/skills/` — Antigravity slash-command skills (`hmart-agent-loop`, `reconcile-specs`) with internal playbooks under `.agents/skills/hmart-agent-loop/references/`.
 
 ## Mandatory Spec-Driven Development (SDD) Rules
 1. **No Code Without a Spec:** Every feature, bug fix, or refactor must have a session spec under `specs/sessions/` before implementation begins.

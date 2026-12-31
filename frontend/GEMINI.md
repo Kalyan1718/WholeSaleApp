@@ -35,5 +35,5 @@ Run inside `frontend/`:
 - **Production Build:** `npm run build`
 - **Tests:** Run configured test script (`npm test`) if present in `package.json`.
 
-## Related Skill
-For step-by-step frontend feature/fix workflows, component conventions, and review checklists, load the **`hmart-webapp-skill`** skill.
+## Related Playbook
+For step-by-step frontend feature/fix workflows, component conventions, and review checklists, read `.agents/skills/hmart-agent-loop/references/webapp-playbook.md`.

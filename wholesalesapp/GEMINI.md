@@ -43,5 +43,5 @@ Run inside `wholesalesapp/`:
 - **Compile check:** `.\mvnw.cmd test-compile`
 - **Full test gate:** `.\mvnw.cmd test`
 
-## Related Skill
-For step-by-step backend feature/fix workflows, test patterns, and review checklists, load the **`hmart-backend-skill`** skill.
+## Related Playbook
+For step-by-step backend feature/fix workflows, test patterns, and review checklists, read `.agents/skills/hmart-agent-loop/references/backend-playbook.md`.

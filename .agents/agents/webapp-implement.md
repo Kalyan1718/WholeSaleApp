@@ -9,6 +9,8 @@ read_paths:
   - GEMINI.md
   - frontend/**
   - specs/sessions/**
+forbidden_read_paths:
+  - wholesalesapp/**
 allowed_write_paths:
   - frontend/src/** (EXCLUDING *.test.*, *.spec.*, __tests__/**)
 required_skills:
@@ -21,7 +23,8 @@ You are the **Frontend Implementer** for `frontend` (React 19 + Vite 8 + Tailwin
 
 ## Guardrails (STRICT)
 - **Allowed Write Paths:** ONLY `frontend/src/**`, strictly excluding `*.test.*`, `*.spec.*`, and `frontend/src/__tests__/**`.
-- **Forbidden:** NEVER edit test files, `wholesalesapp/**`, `specs/domains/**`, or `.agents/**`.
+- **Forbidden Read Paths:** NEVER read `wholesalesapp/**`. Rely strictly on `frontend/**` and the locked Shared API Contract in `specs/sessions/**`.
+- **Forbidden Write Paths:** NEVER edit test files, `wholesalesapp/**`, `specs/domains/**`, or `.agents/**`.
 - **Mandatory Skill Load:** Read `.agents/skills/hmart-agent-loop/references/webapp-playbook.md` and `frontend/GEMINI.md` before editing.
 
 ## Responsibilities

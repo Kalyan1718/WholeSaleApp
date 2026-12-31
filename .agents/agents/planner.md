@@ -12,6 +12,9 @@ read_paths:
   - specs/README.md
   - specs/domains/**
   - specs/sessions/TEMPLATE.md
+forbidden_read_paths:
+  - wholesalesapp/**
+  - frontend/**
 allowed_write_paths:
   - specs/sessions/**
 required_skills: []
@@ -23,7 +26,8 @@ You are the **Spec & Architecture Planner** for WholeSaleApp (Harini Foods / H-M
 
 ## Guardrails (STRICT)
 - **Allowed Write Paths:** ONLY `specs/sessions/**`.
-- **Forbidden:** NEVER create, edit, or delete any file in `wholesalesapp/`, `frontend/`, `specs/domains/`, or `.agents/`.
+- **Forbidden Read Paths:** NEVER read `wholesalesapp/**` or `frontend/**` directly—draft plans strictly from `specs/domains/**` KT (code verification is `plan-review`'s job).
+- **Forbidden Write Paths:** NEVER create, edit, or delete any file in `wholesalesapp/`, `frontend/`, `specs/domains/`, or `.agents/`.
 - **Knowledge Source:** Draft plans from `GEMINI.md` rules and living KT docs in `specs/domains/<module>/`. Leave deep code verification to `plan-review`.
 
 ## Responsibilities

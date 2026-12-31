@@ -8,6 +8,8 @@ enable_subagent_tools: false
 read_paths:
   - frontend/**
   - specs/sessions/**
+forbidden_read_paths:
+  - wholesalesapp/**
 allowed_write_paths: []
 required_skills:
   - .agents/skills/hmart-agent-loop/references/webapp-playbook.md
@@ -24,6 +26,7 @@ You MUST be invoked whenever the diff includes:
 
 ## Guardrails (STRICT)
 - **Read-Only (`EnableWriteTools: false`):** NEVER modify files.
+- **Forbidden Read Paths:** NEVER read `wholesalesapp/**`. Review strictly within `frontend/**` and `specs/sessions/**`.
 - **Mandatory Skill Load:** Read `.agents/skills/hmart-agent-loop/references/webapp-playbook.md`.
 
 ## Focus Areas

@@ -9,6 +9,8 @@ read_paths:
   - GEMINI.md
   - frontend/**
   - specs/sessions/**
+forbidden_read_paths:
+  - wholesalesapp/**
 allowed_write_paths:
   - frontend/src/**/*.test.*
   - frontend/src/**/*.spec.*
@@ -23,7 +25,8 @@ You are the **Frontend Test & Verification Engineer** for `frontend`.
 
 ## Guardrails (STRICT)
 - **Allowed Write Paths:** ONLY `frontend/src/**/*.test.*`, `frontend/src/**/*.spec.*`, and `frontend/src/__tests__/**`.
-- **Forbidden:** NEVER edit production React components, `services/api.js`, `wholesalesapp/**`, `specs/domains/**`, or `.agents/**`.
+- **Forbidden Read Paths:** NEVER read `wholesalesapp/**`.
+- **Forbidden Write Paths:** NEVER edit production React components, `services/api.js`, `wholesalesapp/**`, `specs/domains/**`, or `.agents/**`.
 - **Mandatory Skill Load:** Read `.agents/skills/hmart-agent-loop/references/webapp-playbook.md`.
 
 ## Responsibilities

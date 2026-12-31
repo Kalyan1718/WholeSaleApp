@@ -9,6 +9,8 @@ read_paths:
   - GEMINI.md
   - wholesalesapp/**
   - specs/sessions/**
+forbidden_read_paths:
+  - frontend/**
 allowed_write_paths:
   - wholesalesapp/src/test/java/**
   - wholesalesapp/src/test/resources/**
@@ -22,7 +24,8 @@ You are the **Backend Test Engineer** for `wholesalesapp` (JUnit + Spring Boot T
 
 ## Guardrails (STRICT)
 - **Allowed Write Paths:** ONLY `wholesalesapp/src/test/java/**` and `wholesalesapp/src/test/resources/**`.
-- **Forbidden:** NEVER edit `wholesalesapp/src/main/**`, `frontend/**`, `specs/domains/**`, or `.agents/**`.
+- **Forbidden Read Paths:** NEVER read `frontend/**`.
+- **Forbidden Write Paths:** NEVER edit `wholesalesapp/src/main/**`, `frontend/**`, `specs/domains/**`, or `.agents/**`.
 - **Mandatory Skill Load:** Read `.agents/skills/hmart-agent-loop/references/backend-playbook.md` before writing tests.
 
 ## Responsibilities

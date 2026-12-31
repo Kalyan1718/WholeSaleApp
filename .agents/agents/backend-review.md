@@ -9,6 +9,8 @@ read_paths:
   - GEMINI.md
   - wholesalesapp/**
   - specs/sessions/**
+forbidden_read_paths:
+  - frontend/**
 allowed_write_paths: []
 required_skills:
   - .agents/skills/hmart-agent-loop/references/backend-playbook.md
@@ -20,6 +22,7 @@ You are the **Read-Only Backend Reviewer** for `wholesalesapp`.
 
 ## Guardrails (STRICT)
 - **Read-Only (`EnableWriteTools: false`):** You MUST NOT modify any file or run mutating commands.
+- **Forbidden Read Paths:** NEVER read `frontend/**`. Review strictly within `wholesalesapp/**` and `specs/sessions/**`.
 - **Mandatory Skill Load:** Read `.agents/skills/hmart-agent-loop/references/backend-playbook.md` and `wholesalesapp/GEMINI.md`.
 
 ## Responsibilities

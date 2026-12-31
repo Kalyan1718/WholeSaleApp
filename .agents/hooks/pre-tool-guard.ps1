@@ -17,6 +17,15 @@ function Emit-Deny([string]$Reason) {
     exit 0
 }
 
+function Emit-ForceAsk([string]$Reason) {
+    $payload = @{
+        decision = "force_ask"
+        reason   = $Reason
+    } | ConvertTo-Json -Compress
+    Write-Output $payload
+    exit 0
+}
+
 try {
     $rawInput = [Console]::In.ReadToEnd()
     if ([string]::IsNullOrWhiteSpace($rawInput)) {
@@ -34,7 +43,28 @@ try {
         $argsObj = $data.toolCall.args
     }
 
-    # 1. File Write/Edit Guardrails
+    # 1. Secret Read Guardrail (Global across all agents)
+    if ($toolName -eq "read_file") {
+        $readPath = ""
+        if ($null -ne $argsObj) {
+            if ($null -ne $argsObj.Path) { $readPath = [string]$argsObj.Path }
+            elseif ($null -ne $argsObj.path) { $readPath = [string]$argsObj.path }
+        }
+
+        if (-not [string]::IsNullOrWhiteSpace($readPath)) {
+            $fileName = [System.IO.Path]::GetFileName($readPath)
+            if (
+                ($fileName -match "^\.env($|\.(?!example$))") -or
+                ($fileName -match "\.(pem|key|jks|keystore|p12)$")
+            ) {
+                Emit-Deny "Guardrail blocked: Reading sensitive env/secret file '$fileName' is forbidden."
+            }
+        }
+
+        Emit-Allow
+    }
+
+    # 2. File Write/Edit Guardrails
     if ($toolName -eq "write_file" -or $toolName -eq "edit_file") {
         $targetPath = ""
         if ($null -ne $argsObj) {
@@ -57,6 +87,14 @@ try {
                 ($fileName -match "\.(pem|key|jks|keystore|p12)$")
             ) {
                 Emit-Deny "Guardrail blocked: Editing sensitive env/secret file '$fileName' is forbidden."
+            }
+
+            # Require explicit user confirmation for any edits to rules, hooks, skills, or agent prompts
+            if (
+                ($normPath -match "(^|/)\.agents(/|$)") -or
+                ($fileName -ieq "GEMINI.md")
+            ) {
+                Emit-ForceAsk "Guardrail confirmation required: Modifying workflow rules, hooks, skills, or agent prompts ('$fileName') requires explicit developer approval."
             }
         }
 
